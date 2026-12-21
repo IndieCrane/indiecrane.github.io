@@ -141,7 +141,8 @@ h2 { font-size: 21px; font-weight: 600; margin: 0; letter-spacing: -.02em; }
 .dislikes { margin-top: 22px; padding: 10px 0 0; border-top: 1px solid var(--line); }
 .dislikes summary { width: fit-content; color: var(--heading); font-weight: 600; cursor: pointer; }
 .dislikes summary::marker, .dislikes li::marker { color: var(--accent); }
-.dislikes ul { padding-inline-start: 1.4em; color: var(--muted); }
+.dislikes ol { padding-inline-start: 1.65em; color: var(--muted); }
+.about .dislikes-example { margin-top: 4px; font-size: .85em; }
 .dislikes li + li { margin-top: 5px; }
 footer {
   border-top: 1px solid var(--line);
