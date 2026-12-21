@@ -43,7 +43,7 @@ window.indiePixelData = {
       "奥秘消退": "Esoteric Ebb",
       "茧之锤": "Malleus Cocconum: The Heiress",
       "捉刀": "Long Knives",
-      "菌丝": "Mycelium Protocol",
+      "菌丝": "Your Turn to Die",
       "免戒室": "Misericorde",
       "活侠传": "Legend of Mortal",
       "猩红谷": "Scarlet Hollow",
