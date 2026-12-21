@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#263e59">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <title data-en-title="Friends — IndiePixel">友链 — IndiePixel</title>
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="index.html#home"><span class="brand-mark" lang="en">Indie<span>Pixel</span></span> <span class="brand-divider" aria-hidden="true">·</span> <span class="brand-name" lang="zh-CN">雨宫<span>竹鹤</span></span></a>
+      <nav aria-label="主导航" data-en-label="Main navigation">
+        <a href="index.html#home" data-en="Home">首页</a>
+        <a href="index.html#game-log" data-en="Game Log">游戏档案</a>
+        <a href="index.html#projects" data-en="Projects">作品</a>
+        <a href="index.html#tools" data-en="Tools">工具</a>
+        <a href="friends.html" aria-current="page" data-en="Friends">友链</a>
+      </nav>
+      <div class="header-actions">
+        <div class="language-switch" role="group" aria-label="语言" data-en-label="Language" hidden>
+          <button type="button" data-language="en" lang="en" aria-pressed="false">EN</button>
+          <span aria-hidden="true">/</span>
+          <button type="button" data-language="zh-CN" lang="zh-CN" aria-pressed="true">中文</button>
+        </div>
+        <button type="button" class="theme-toggle" aria-label="浅色模式" aria-pressed="false" hidden><span aria-hidden="true">☀</span></button>
+      </div>
+    </header>
+
+    <main class="section friends-page">
+      <h1 data-en="Friends">友链</h1>
+      <p class="friends-empty" data-en="No links yet.">暂无友链。</p>
+      <div class="cards" data-friends hidden></div>
+    </main>
+    <footer>
+      <p class="footer-signoff" lang="ja">いつか、また。</p>
+      <div class="site-dates" hidden>
+        <span id="site-age" data-en="Days since launch">建站至今</span> <span id="site-days"></span> <span data-en="days">天</span>
+        <span aria-hidden="true">·</span>
+        <span data-en="Last updated">最近更新</span> <time id="site-updated"></time>
+      </div>
+      <div>© <span id="year">2026</span> IndiePixel / <span lang="zh-CN">雨宫竹鹤</span>. <span lang="en">All Rights Reserved.</span></div>
+    </footer>
+  </div>
+  <script src="assets/site-data.js" defer></script>
+  <script src="assets/site.js" defer></script>
+  <script src="assets/player.js" defer></script>
+</body>
+</html>

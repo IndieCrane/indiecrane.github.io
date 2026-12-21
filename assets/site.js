@@ -1,38 +1,166 @@
 const languageKey = "indiepixel-language";
-const chineseTitle = document.title;
-const englishTitle = document.querySelector("title").dataset.enTitle;
+let chineseTitle = document.title;
+let englishTitle = document.querySelector("title").dataset.enTitle;
 const languageSwitch = document.querySelector(".language-switch");
 const languageButtons = languageSwitch.querySelectorAll("button");
-const translations = [];
+const translations = new WeakMap();
+const siteData = window.indiePixelData;
+const siteRoot = new URL("../", document.currentScript.src);
+let currentLanguage;
 
-for (const [selector, attribute, datasetKey] of [
-  ["[data-en]", null, "en"],
-  ["[data-en-label]", "aria-label", "enLabel"],
-  ["[data-en-alt]", "alt", "enAlt"]
-]) {
-  for (const element of document.querySelectorAll(selector)) {
-    const chinese = attribute ? element.getAttribute(attribute) : element.textContent;
-    translations.push({ element, attribute, chinese, english: element.dataset[datasetKey] });
+function translate(root) {
+  const useEnglish = currentLanguage === "en";
+  for (const [selector, attribute, datasetKey] of [
+    ["[data-en]", null, "en"],
+    ["[data-en-label]", "aria-label", "enLabel"],
+    ["[data-en-alt]", "alt", "enAlt"]
+  ]) {
+    for (const element of root.querySelectorAll(selector)) {
+      const originals = translations.get(element) ?? {};
+      originals[datasetKey] ??= attribute ? element.getAttribute(attribute) : element.textContent;
+      translations.set(element, originals);
+      const value = useEnglish ? element.dataset[datasetKey] : originals[datasetKey];
+      if (attribute) {
+        element.setAttribute(attribute, value);
+      } else {
+        element.textContent = value;
+      }
+    }
   }
 }
 
 function setLanguage(language) {
+  currentLanguage = language;
   const useEnglish = language === "en";
   document.documentElement.lang = language;
   document.title = useEnglish ? englishTitle : chineseTitle;
-
-  for (const { element, attribute, chinese, english } of translations) {
-    const value = useEnglish ? english : chinese;
-    if (attribute) {
-      element.setAttribute(attribute, value);
-    } else {
-      element.textContent = value;
-    }
-  }
+  translate(document);
 
   for (const button of languageButtons) {
     button.setAttribute("aria-pressed", String(button.dataset.language === language));
   }
+  document.dispatchEvent(new Event("site:language"));
+}
+
+function setRelease(main) {
+  const release = siteData?.releases?.[main.dataset.project];
+  if (!release) return;
+
+  for (const field of ["version", "compatibility", "url"]) {
+    if (!release[field]) continue;
+    const value = main.querySelector(`[data-release="${field}"]`);
+    value.removeAttribute("data-en");
+
+    if (field === "url") {
+      const download = document.createElement("a");
+      download.href = release.url;
+      download.target = "_blank";
+      download.rel = "noopener noreferrer";
+      download.className = "download-link";
+      download.dataset.en = "Download ZIP";
+      download.textContent = "下载 ZIP";
+      value.replaceChildren(download);
+    } else {
+      value.textContent = release[field];
+      value.dataset.en = field === "compatibility" ? release.compatibilityEn ?? release[field] : release[field];
+    }
+  }
+}
+
+function appendGames(list, games) {
+  for (const game of games) {
+    const item = document.createElement("li");
+    item.textContent = game;
+    list.append(item);
+  }
+}
+
+function renderGameLog(main) {
+  const section = main.querySelector("#game-log");
+  const data = siteData?.gameLog;
+  if (!section || !data) return;
+
+  const rankings = section.querySelector("[data-game-rankings]");
+  for (const { year, games } of data.rankings) {
+    if (!games.length) continue;
+    const block = document.createElement("article");
+    const heading = document.createElement("h3");
+    const list = document.createElement("ol");
+    block.className = "game-log-block";
+    heading.textContent = `${year} 通关 TOP ${games.length}`;
+    heading.dataset.en = `Top ${games.length} Games Finished in ${year}`;
+    appendGames(list, games);
+    block.append(heading, list);
+    rankings.append(block);
+  }
+  rankings.hidden = rankings.children.length === 0;
+
+  const favorites = section.querySelector("[data-game-favorites]");
+  appendGames(favorites.querySelector("ul"), data.favorites);
+  favorites.hidden = data.favorites.length === 0;
+
+  const waiting = section.querySelector("[data-game-waiting]");
+  const upcoming = waiting.querySelector("p");
+  upcoming.textContent = data.waiting.map(game => game.title).join("、") + "……更新。";
+  upcoming.dataset.en = data.waiting.map(game => game.en ?? game.title).join(" · ");
+  waiting.hidden = data.waiting.length === 0;
+
+  const otome = section.querySelector("[data-game-otome]");
+  otome.querySelector("p").textContent = data.otome.join(" ＞ ");
+  otome.hidden = data.otome.length === 0;
+  section.hidden = rankings.hidden && favorites.hidden && waiting.hidden && otome.hidden;
+}
+
+function renderFriends(main) {
+  const list = main.querySelector("[data-friends]");
+  if (!list) return;
+
+  for (const friend of siteData?.friends ?? []) {
+    if (!friend.name || !URL.canParse(friend.url)) continue;
+    const url = new URL(friend.url);
+    if (url.protocol !== "https:" && url.protocol !== "http:") continue;
+
+    const card = document.createElement("article");
+    card.className = "card";
+    if (friend.avatar && URL.canParse(friend.avatar, siteRoot)) {
+      const avatarUrl = new URL(friend.avatar, siteRoot);
+      if (["https:", "http:", "file:"].includes(avatarUrl.protocol)) {
+        const avatar = document.createElement("img");
+        avatar.className = "friend-avatar";
+        avatar.src = avatarUrl;
+        avatar.alt = "";
+        avatar.loading = "lazy";
+        avatar.referrerPolicy = "no-referrer";
+        card.append(avatar);
+      }
+    }
+
+    const heading = document.createElement("h2");
+    const link = document.createElement("a");
+    link.className = "card-link";
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = friend.name;
+    link.dataset.en = friend.nameEn ?? friend.name;
+    heading.append(link);
+    card.append(heading);
+
+    if (friend.description) {
+      const description = document.createElement("p");
+      description.textContent = friend.description;
+      description.dataset.en = friend.descriptionEn ?? friend.description;
+      card.append(description);
+    }
+    const address = document.createElement("span");
+    address.className = "friend-url";
+    address.textContent = url.href;
+    card.append(address);
+    list.append(card);
+  }
+
+  list.hidden = list.children.length === 0;
+  main.querySelector(".friends-empty").hidden = !list.hidden;
 }
 
 let savedLanguage;
@@ -44,6 +172,10 @@ try {
 
 const browserLanguage = navigator.languages?.[0] || navigator.language || "";
 const defaultLanguage = /^en(?:-|$)/i.test(browserLanguage) ? "en" : "zh-CN";
+const initialMain = document.querySelector("main");
+setRelease(initialMain);
+renderGameLog(initialMain);
+renderFriends(initialMain);
 setLanguage(savedLanguage === "en" || savedLanguage === "zh-CN" ? savedLanguage : defaultLanguage);
 
 for (const button of languageButtons) {
@@ -59,4 +191,114 @@ for (const button of languageButtons) {
 }
 
 languageSwitch.hidden = false;
-document.getElementById("year").textContent = new Date().getFullYear();
+const today = new Date();
+document.getElementById("year").textContent = today.getFullYear();
+
+if (siteData?.started && siteData?.updated) {
+  const calendarDay = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  const startDay = Date.parse(siteData.started);
+  document.getElementById("site-days").textContent = Math.max(0, Math.floor((calendarDay - startDay) / 86400000));
+  const updated = document.getElementById("site-updated");
+  updated.dateTime = siteData.updated;
+  updated.textContent = siteData.updated;
+  document.querySelector(".site-dates").hidden = false;
+}
+
+document.addEventListener("click", event => {
+  const link = event.target.closest(".collection-photo[href]");
+  if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey ||
+      event.shiftKey || event.altKey || typeof HTMLDialogElement === "undefined") return;
+
+  const preview = link.querySelector("img");
+  const dialog = document.createElement("dialog");
+  if (!preview || typeof dialog.showModal !== "function") return;
+  event.preventDefault();
+
+  const close = document.createElement("button");
+  const photo = document.createElement("img");
+  dialog.className = "photo-viewer";
+  close.className = "photo-viewer-close";
+  close.type = "button";
+  close.autofocus = true;
+  close.textContent = currentLanguage === "en" ? "Close" : "关闭";
+  photo.src = link.href;
+  photo.alt = preview.alt;
+  dialog.setAttribute("aria-label", photo.alt);
+  close.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => {
+    dialog.remove();
+    link.focus();
+  }, { once: true });
+  dialog.append(close, photo);
+  document.body.append(dialog);
+  dialog.showModal();
+});
+
+// Keep the mounted player during regular site navigation over HTTP(S).
+// Local file previews and failed requests use the original HTML links.
+if (/^https?:$/.test(location.protocol)) {
+  let displayedPath = location.pathname;
+  let navigation;
+
+  async function openPage(url, push) {
+    navigation?.abort();
+    const request = new AbortController();
+    navigation = request;
+
+    try {
+      const response = await fetch(url, { signal: request.signal });
+      if (!response.ok) throw new Error("Page unavailable");
+      const next = new DOMParser().parseFromString(await response.text(), "text/html");
+      const main = next.querySelector("main");
+      const header = next.querySelector("header");
+      const title = next.querySelector("title");
+      if (!main || !header || !title || request.signal.aborted) return;
+      const currentHeader = document.querySelector("header");
+      const nextLinks = header.querySelectorAll("a");
+      currentHeader.querySelectorAll("a").forEach((link, index) => {
+        const nextLink = nextLinks[index];
+        link.href = new URL(nextLink.getAttribute("href"), url);
+        const current = nextLink.getAttribute("aria-current");
+        if (current) link.setAttribute("aria-current", current);
+        else link.removeAttribute("aria-current");
+      });
+      if (push) history.pushState(null, "", url);
+      displayedPath = url.pathname;
+      document.querySelector("main").replaceWith(main);
+      chineseTitle = title.textContent;
+      englishTitle = title.dataset.enTitle;
+      setRelease(main);
+      renderGameLog(main);
+      renderFriends(main);
+      setLanguage(currentLanguage);
+      main.tabIndex = -1;
+      main.focus({ preventScroll: true });
+      const section = url.hash && document.getElementById(decodeURIComponent(url.hash.slice(1)));
+      if (section) section.scrollIntoView({ behavior: "instant" });
+      else window.scrollTo({ top: 0, behavior: "instant" });
+    } catch {
+      if (!request.signal.aborted) {
+        if (push) location.assign(url);
+        else location.reload();
+      }
+    }
+  }
+
+  document.addEventListener("click", event => {
+    const anchor = event.target.closest("a[href]");
+    if (!anchor || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.altKey || anchor.target || anchor.hasAttribute("download") ||
+        !document.querySelector(".music-player audio[src]")) return;
+
+    const url = new URL(anchor.href);
+    if (url.origin !== location.origin || url.pathname === location.pathname ||
+        !(url.pathname.endsWith(".html") || url.pathname.endsWith("/"))) return;
+    event.preventDefault();
+    openPage(url, true);
+  });
+
+  addEventListener("popstate", () => {
+    if (location.pathname !== displayedPath) openPage(new URL(location.href), false);
+    else navigation?.abort();
+  });
+}
