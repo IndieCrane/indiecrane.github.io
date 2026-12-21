@@ -1,164 +1,91 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#263e59">
-  <title>IndiePixel — Independent Games & Little Projects</title>
-  <style>
-    :root {
-      --bg: #263e59;
-      --panel: #304b68;
-      --panel-hover: #385674;
-      --text: #f3f1eb;
-      --muted: #bdc9d3;
-      --line: rgba(235, 240, 244, .17);
-      --accent: #d9b879;
-      --red: #c97870;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: Inter, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-      line-height: 1.65;
-    }
-    a { color: inherit; text-decoration: none; }
-    .wrap { width: min(1080px, calc(100% - 48px)); margin: 0 auto; }
-    header {
-      height: 82px; display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid var(--line);
-    }
-    .brand { font-size: 21px; font-weight: 650; letter-spacing: .02em; }
-    .brand span { color: var(--accent); }
-    nav { display: flex; gap: 28px; color: var(--muted); font-size: 14px; }
-    nav a:hover { color: var(--text); }
-    .hero {
-      display: grid; grid-template-columns: 1.35fr .65fr; gap: 64px;
-      align-items: center; padding: 92px 0 88px;
-    }
-    .eyebrow {
-      color: var(--accent); font-size: 12px; letter-spacing: .19em;
-      text-transform: uppercase; margin: 0 0 18px;
-    }
-    h1 { font-size: clamp(42px, 6vw, 66px); line-height: 1.08; margin: 0 0 22px; letter-spacing: -.045em; }
-    .intro { color: var(--muted); font-size: 17px; max-width: 590px; margin: 0; }
-    .hero-note { margin-top: 30px; display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 13px; }
-    .hero-note::before { content: ""; width: 27px; height: 1px; background: var(--accent); }
-    .profile { justify-self: end; width: 220px; text-align: center; }
-    .avatar-frame {
-      width: 164px; height: 164px; margin: 0 auto 19px; border-radius: 50%;
-      background: #f7f6f2; border: 1px solid rgba(255,255,255,.6);
-      box-shadow: 0 0 0 8px rgba(255,255,255,.045);
-      display: grid; place-items: center; overflow: hidden;
-    }
-    .avatar-frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .avatar-placeholder { color: #7d8790; font-size: 12px; padding: 18px; }
-    .profile-name { font-weight: 600; margin: 0; }
-    .profile-bio { color: var(--muted); font-size: 13px; line-height: 1.55; margin: 5px 0 0; }
-    .section { padding: 30px 0 64px; }
-    .section-head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 13px; margin-bottom: 22px; }
-    h2 { font-size: 21px; font-weight: 600; margin: 0; letter-spacing: -.02em; }
-    .section-kicker { color: var(--muted); font-size: 12px; }
-    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    .card {
-      display: block; min-height: 148px; padding: 23px 24px;
-      background: var(--panel); border: 1px solid var(--line); border-radius: 7px;
-      transition: background .18s ease, transform .18s ease;
-    }
-    .card:hover { background: var(--panel-hover); transform: translateY(-2px); }
-    .tag { color: var(--accent); font-size: 11px; letter-spacing: .13em; text-transform: uppercase; }
-    .card h3 { font-size: 18px; margin: 11px 0 5px; font-weight: 600; }
-    .card p { color: var(--muted); font-size: 13px; margin: 0; }
-    .about { padding: 12px 0 74px; max-width: 700px; }
-    .about p { color: var(--muted); margin: 13px 0 0; }
-    footer { border-top: 1px solid var(--line); padding: 23px 0 30px; color: var(--muted); font-size: 12px; }
-    @media (max-width: 700px) {
-      .wrap { width: min(100% - 36px, 540px); }
-      header { height: auto; min-height: 72px; gap: 18px; flex-wrap: wrap; padding: 17px 0; }
-      nav { gap: 15px; font-size: 12px; }
-      .hero { grid-template-columns: 1fr; gap: 42px; padding: 65px 0 58px; }
-      .profile { justify-self: start; width: 100%; text-align: left; display: grid; grid-template-columns: 92px 1fr; column-gap: 18px; align-items: center; }
-      .avatar-frame { width: 88px; height: 88px; grid-row: span 2; margin: 0; box-shadow: 0 0 0 5px rgba(255,255,255,.045); }
-      .profile-name { align-self: end; }
-      .profile-bio { align-self: start; }
-      .cards { grid-template-columns: 1fr; }
-      .section { padding-bottom: 45px; }
-    }
-  </style>
+  <title data-en-title="IndiePixel — Fan Translation Archive">IndiePixel — 汉化作品档案</title>
+  <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
   <div class="wrap">
     <header>
       <a class="brand" href="#home">Indie<span>Pixel</span></a>
-      <nav aria-label="Main navigation">
-        <a href="#home">Home</a><a href="#projects">Projects</a><a href="#tools">Tools</a><a href="#about">About</a>
+      <nav aria-label="主导航" data-en-label="Main navigation">
+        <a href="#home" data-en="Home">首页</a>
+        <a href="#projects" data-en="Projects">作品</a>
+        <a href="#tools" data-en="Tools">工具</a>
+        <a href="#about" data-en="About">关于</a>
       </nav>
+      <div class="language-switch" role="group" aria-label="语言" data-en-label="Language" hidden>
+        <button type="button" data-language="en" lang="en" aria-pressed="false">EN</button>
+        <span aria-hidden="true">/</span>
+        <button type="button" data-language="zh-CN" lang="zh-CN" aria-pressed="true">中文</button>
+      </div>
     </header>
 
     <main>
       <section class="hero" id="home">
         <div>
-          <p class="eyebrow">Independent games · Personal projects</p>
-          <h1>A little corner<br>of IndiePixel.</h1>
-          <p class="intro">A personal space for visual novels, indie games, fan translations, pixel art, and little projects made along the way.</p>
-          <div class="hero-note">Collecting things worth keeping.</div>
+          <p class="eyebrow" data-en="Fan Translation Archive">个人汉化档案</p>
+          <h1><span data-en="A little corner">IndiePixel 的</span><br><span data-en="of IndiePixel.">小角落</span></h1>
+          <p class="intro" data-en="Browse my Chinese fan translation patches for visual novels. Each project has its own page for game details, patch versions, installation and downloads.">这里收录我制作的视觉小说中文汉化补丁。每个项目有独立页面，方便查看游戏介绍、补丁版本、安装说明和下载状态。</p>
+          <a class="project-link" href="#projects" data-en="Browse translations">浏览汉化作品</a>
         </div>
 
-        <aside class="profile" aria-label="Profile">
+        <aside class="profile" aria-label="个人简介" data-en-label="Profile">
           <div class="avatar-frame">
             <!-- Original portrait, kept unedited -->
-            <img src="assets/狼鱼头像.jpg" alt="IndiePixel's profile illustration"
+            <img src="assets/狼鱼头像.jpg" alt="朋友为 IndiePixel 手绘的狼鱼头像" data-en-alt="IndiePixel’s wolffish avatar, drawn by a friend"
                  onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-            <span class="avatar-placeholder" style="display:none">Your portrait<br>will appear here</span>
+            <span class="avatar-placeholder" style="display:none" data-en="Avatar unavailable">头像暂时无法显示</span>
           </div>
           <p class="profile-name">IndiePixel</p>
-          <p class="profile-bio">Visual novel enthusiast<br>Translator · Tinkerer · Pixel art lover</p>
+          <p class="profile-bio"><span data-en="Visual novel enthusiast">视觉小说爱好者</span><br><span data-en="Translator · Tinkerer · Pixel art lover">做汉化、写工具，也喜欢像素画</span></p>
         </aside>
       </section>
 
       <section class="section" id="projects">
-        <div class="section-head"><h2>Projects</h2><span class="section-kicker">Selected work</span></div>
+        <div class="section-head"><h2 data-en="Projects">作品</h2><span class="section-kicker" data-en="Chinese fan translations">中文汉化</span></div>
         <div class="cards">
-          <a class="card" href="#about">
-            <span class="tag">Localization</span>
-            <h3>Fan Translation Projects</h3>
-            <p>Chinese localization projects and notes. Project details will be added here.</p>
-          </a>
-          <a class="card" href="#about">
-            <span class="tag">Archive</span>
-            <h3>Game & Translation Notes</h3>
-            <p>A small archive of things learned, tested, and made along the way.</p>
-          </a>
+          <article class="card">
+            <span class="tag" data-en="Visual Novel / Fan Translation">视觉小说 / 玩家汉化</span>
+            <h3 data-en="The Patient S Remedy">患者S的救赎</h3>
+            <p data-en="A Chinese translation patch I made independently.">我独立制作的中文汉化补丁。</p>
+            <a class="project-link" href="projects/patient-s-remedy.html" data-en="Project details">查看项目</a>
+          </article>
+          <article class="card">
+            <span class="tag" data-en="BL Visual Novel / Fan Translation">BL 视觉小说 / 玩家汉化</span>
+            <h3 lang="en">NO, THANK YOU!!!</h3>
+            <p data-en="A Chinese translation patch I made for this BL visual novel.">我为这部 BL 视觉小说制作的中文汉化补丁。</p>
+            <a class="project-link" href="projects/no-thank-you.html" data-en="Project details">查看项目</a>
+          </article>
         </div>
       </section>
 
       <section class="section" id="tools">
-        <div class="section-head"><h2>Tools</h2><span class="section-kicker">Small utilities</span></div>
+        <div class="section-head"><h2 data-en="Tools">工具</h2><span class="section-kicker" data-en="Small utilities">个人小工具</span></div>
         <div class="cards">
-          <a class="card" href="#about">
-            <span class="tag">Browser userscript</span>
-            <h3>Choice of Games Plus</h3>
-            <p>A personal browser-side tool for a more comfortable Choice of Games reading experience.</p>
-          </a>
-          <a class="card" href="#about">
-            <span class="tag">More to come</span>
-            <h3>Little Experiments</h3>
-            <p>Small tools and experiments will find a home here.</p>
-          </a>
+          <article class="card">
+            <span class="tag" data-en="Browser userscript · In development">浏览器用户脚本 · 开发中</span>
+            <h3 lang="en">Choice of Games Plus</h3>
+            <p data-en="A browser userscript for a more comfortable Choice of Games reading experience.">让 Choice of Games 网页阅读更舒服的浏览器脚本。</p>
+          </article>
+          <article class="card">
+            <h3 data-en="Little Experiments">小实验</h3>
+            <p data-en="Small tools and experiments will find a home here.">以后做的小工具和实验会收录在这里。</p>
+          </article>
         </div>
       </section>
 
       <section class="about" id="about">
-        <div class="section-head"><h2>About</h2></div>
-        <p>IndiePixel is a personal corner for the games, stories, translations, and small creative projects I want to keep close.</p>
+        <div class="section-head"><h2 data-en="About">关于</h2></div>
+        <p data-en="I’m IndiePixel. I enjoy visual novels, indie games, and pixel art. I make fan translations and build small tools for the games and stories I spend time with.">我是 IndiePixel，喜欢视觉小说、独立游戏和像素画。平时会给喜欢的作品做汉化，也会写些阅读和游戏用的小工具。</p>
       </section>
     </main>
 
-    <footer>© <span id="year"></span> IndiePixel · Made with care.</footer>
+    <footer>© <span id="year"></span> IndiePixel</footer>
   </div>
-  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+  <script src="assets/site.js" defer></script>
 </body>
 </html>
