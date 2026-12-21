@@ -35,7 +35,21 @@ window.indiePixelData = {
       { title: "猩红谷" },
       { title: "安迪莉莉" }
     ],
-    otome: ["薄樱鬼", "BUSTAFELLOWS", "JACK JEANNE"]
+    otome: ["薄樱鬼", "BUSTAFELLOWS", "JACK JEANNE"],
+    englishTitles: {
+      "黑羊镇": "BLACK SHEEP TOWN",
+      "伊势人鱼物语": "PARANORMASIGHT: The Mermaid's Curse",
+      "皇牌空战8": "ACE COMBAT 8: WINGS OF THEVE",
+      "奥秘消退": "Esoteric Ebb",
+      "茧之锤": "Malleus Cocconum: The Heiress",
+      "捉刀": "Long Knives",
+      "菌丝": "Mycelium Protocol",
+      "免戒室": "Misericorde",
+      "活侠传": "Legend of Mortal",
+      "猩红谷": "Scarlet Hollow",
+      "安迪莉莉": "The Coffin of Andy and Leyley",
+      "薄樱鬼": "Hakuoki"
+    }
   },
   releases: {},
   tracks: [],

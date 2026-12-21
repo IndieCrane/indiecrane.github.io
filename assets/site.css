@@ -25,7 +25,7 @@
   --muted: #4F667B;
   --line: #B9CDDE;
   --accent: #7C5B23;
-  --link: #365D81;
+  --link: var(--accent);
   --footer-text: #4F667B;
   --avatar-border: #B6CADA;
   --avatar-ring: #CBDCE8;

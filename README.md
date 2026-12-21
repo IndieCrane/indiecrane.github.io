@@ -30,4 +30,4 @@ IndiePixel / 雨宫竹鹤的个人站。游戏记录、汉化分享和个人随�
 
 ## 游戏档案
 
-在 `assets/site-data.js` 的 `gameLog` 里分别更新 `favorites`（心头好）、`waiting`（正在燥候）、`otome`（日乙最爱）和 `rankings`（历年榜单）。榜单以 `games` 数组的顺序排名，每年新增一条 `{ year, games }`，保留以前的条目。当前只展示游戏名称，后续可在榜单记录里补充封面、测评链接和通关信息。
+在 `assets/site-data.js` 的 `gameLog` 里分别更新 `favorites`（心头好）、`waiting`（正在燥候）、`otome`（日乙最爱）和 `rankings`（历年榜单）。在 `englishTitles` 里用中文名对应英文名，切换语言时会自动替换。榜单以 `games` 数组的顺序排名，每年新增一条 `{ year, games }`，保留以前的条目。当前只展示游戏名称，后续可在榜单记录里补充封面、测评链接和通关信息。

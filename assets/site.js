@@ -67,10 +67,11 @@ function setRelease(main) {
   }
 }
 
-function appendGames(list, games) {
+function appendGames(list, games, englishTitles) {
   for (const game of games) {
     const item = document.createElement("li");
     item.textContent = game;
+    if (Object.hasOwn(englishTitles, game)) item.dataset.en = englishTitles[game];
     list.append(item);
   }
 }
@@ -79,6 +80,7 @@ function renderGameLog(main) {
   const section = main.querySelector("#game-log");
   const data = siteData?.gameLog;
   if (!section || !data) return;
+  const englishTitles = data.englishTitles ?? {};
 
   const rankings = section.querySelector("[data-game-rankings]");
   for (const { year, games } of data.rankings) {
@@ -89,24 +91,26 @@ function renderGameLog(main) {
     block.className = "game-log-block";
     heading.textContent = `${year} 通关 TOP ${games.length}`;
     heading.dataset.en = `Top ${games.length} Games Finished in ${year}`;
-    appendGames(list, games);
+    appendGames(list, games, englishTitles);
     block.append(heading, list);
     rankings.append(block);
   }
   rankings.hidden = rankings.children.length === 0;
 
   const favorites = section.querySelector("[data-game-favorites]");
-  appendGames(favorites.querySelector("ul"), data.favorites);
+  appendGames(favorites.querySelector("ul"), data.favorites, englishTitles);
   favorites.hidden = data.favorites.length === 0;
 
   const waiting = section.querySelector("[data-game-waiting]");
   const upcoming = waiting.querySelector("p");
   upcoming.textContent = data.waiting.map(game => game.title).join("、") + "……更新。";
-  upcoming.dataset.en = data.waiting.map(game => game.en ?? game.title).join(" · ");
+  upcoming.dataset.en = data.waiting.map(game => game.en ?? englishTitles[game.title] ?? game.title).join(" · ");
   waiting.hidden = data.waiting.length === 0;
 
   const otome = section.querySelector("[data-game-otome]");
-  otome.querySelector("p").textContent = data.otome.join(" ＞ ");
+  const otomeOrder = otome.querySelector("p");
+  otomeOrder.textContent = data.otome.join(" ＞ ");
+  otomeOrder.dataset.en = data.otome.map(game => englishTitles[game] ?? game).join(" > ");
   otome.hidden = data.otome.length === 0;
   section.hidden = rankings.hidden && favorites.hidden && waiting.hidden && otome.hidden;
 }
