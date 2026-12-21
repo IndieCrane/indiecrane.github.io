@@ -1,5 +1,15 @@
-# indiecrane.github.io
+# Crane's Save File
 IndiePixel / 雨宫竹鹤的个人站。游戏记录、汉化分享和个人随笔。
+
+## 汉化项目
+
+| 项目 | 汉化类型及署名 | 适用版本与安装 |
+| --- | --- | --- |
+| [患者S的救赎](projects/patient-s-remedy.html) | 雨宫竹鹤 IndiePixel 独立制作的中文汉化补丁。 | 适用版本待确认，安装说明见 [Steam 汉化指南](https://steamcommunity.com/sharedfiles/filedetails/?id=3815801904)。 |
+| [NO, THANK YOU!!!](projects/no-thank-you.html) | 原民间汉化组负责原译，雨宫竹鹤 IndiePixel 将其移植并适配至 Steam 版。 | 面向已购买 Steam 版的玩家，具体兼容版本和安装步骤见 [Steam 汉化指南](https://steamcommunity.com/sharedfiles/filedetails/?id=3817896610)。 |
+| [The Evolving World: Catalyst Wake](projects/catalyst-wake.html) | 雨宫竹鹤 IndiePixel & Codex。AI 辅助汉化，Extra 和开发者发言已汉化，界面仍为英文。 | 适用版本待确认，安装说明见 [Steam 汉化指南](https://steamcommunity.com/sharedfiles/filedetails/?id=3818932142)。 |
+
+使用补丁前，请准备自己的游戏本体，并核对指南或 Release 中列出的适用版本和安装步骤。GitHub Releases 只存放获准分发的补丁文件，不收录完整游戏。拿到实际文件、版本及分发许可后，才会在站点补上直链。
 
 ## 修改内容
 
