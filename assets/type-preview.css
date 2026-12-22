@@ -68,7 +68,7 @@ html[data-type-preview]:not([data-type-preview="original"]) .game-log-block li +
 .game-detail-cover img { display: block; width: 100%; height: auto; border-radius: 4px; }
 
 html[data-type-preview]:not([data-type-preview="original"]) #game-log,
-html[data-type-preview]:not([data-type-preview="original"]) #game-log * { font-family: Inter, "Noto Sans SC", sans-serif !important; }
+html[data-type-preview]:not([data-type-preview="original"]) #game-log * { font-family: Inter, "Crane Content Serif", "Noto Serif SC", serif !important; }
 .record-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:22px; }
 .record-card { position:relative; border:1px solid var(--line); border-radius:7px; overflow:hidden; background:var(--panel); }
 .record-card > img { width:100%; aspect-ratio: 3/4; object-fit:cover; display:block; }

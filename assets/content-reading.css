@@ -1,0 +1,34 @@
+@font-face{font-family:"Crane Content Serif";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/content-noto-serif-sc.woff2") format("woff2")}
+.long-content{font-family:"Crane Content Serif","Noto Serif SC","Songti SC",SimSun,serif;font-size:16px;line-height:1.7;overflow-wrap:anywhere;font-synthesis:weight style}
+.long-content p{margin-block:1em}
+.long-content :is(h1,h2,h3,h4,h5,h6,.bb-heading){font-family:Inter,"Crane Content Serif","Noto Serif SC",serif}
+.long-content img{max-width:100%;height:auto}
+.long-content .content-paragraph-gap{display:block;height:1em}
+html body .about > p:not(.hero-subtitle):not([data-en="Happy gaming."]), html body .game-log-block :is(p,li){font-family:"Crane Content Serif","Noto Serif SC",serif!important}
+
+/* Local frontend polish only. */
+html body #game-reviews p{color:var(--accent)!important;}
+html body .friends-page{padding-top:30px;}
+html body .friends-page h1{font-size:32px;margin:0 0 24px;line-height:1.25;}
+html body .friends-page .cards{gap:16px;}
+html body .friends-page .card{min-height:0;padding:18px 20px;}
+html body .friends-page .card :is(h2,h3){font-size:17px;margin:0 0 8px;line-height:1.5;}
+html body .friends-page .card p{font-size:13px;overflow-wrap:anywhere;}
+@media(max-width:650px){html body .friends-page h1{font-size:28px;}}
+/* Explicitly override the old archive-wide UI-font rule, without changing headings. */
+html[data-type-preview] body #game-log .game-log-block :is(p,li,li *,p *,figcaption),
+html body #game-log .archive-link-note {
+  font-family:"Crane Content Serif","Noto Serif SC","Songti SC",SimSun,serif!important;
+}
+html body #game-log .archive-link-note{font-size:14px;line-height:1.7;color:var(--muted);margin:0 0 24px;}
+html body #game-log .archive-review-link{color:inherit;text-decoration:none;position:relative;z-index:2;background-image:linear-gradient(var(--accent),var(--accent));background-repeat:no-repeat;background-position:left bottom;background-size:0 1px;transition:background-size .2s ease;box-decoration-break:clone;-webkit-box-decoration-break:clone;}
+html body #game-log .archive-review-link:hover,html body #game-log .archive-review-link:focus-visible{color:inherit;background-size:100% 1px;}
+@media(prefers-reduced-motion:reduce){html body #game-log .archive-review-link{transition:none;}}
+
+html body {font-family:Inter,"Crane Content Serif","Noto Serif SC","Songti SC",SimSun,serif;}
+
+.archive-entry-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.archive-entry-pair .game-log-block{min-width:0;text-decoration:none;color:inherit;transition:border-color .18s,background-color .18s}
+.archive-entry-pair .game-log-block:hover,.archive-entry-pair .game-log-block:focus-visible{border-color:var(--accent);background:var(--panel-hover)}
+.archive-entry-pair h3{font-size:18px}.archive-entry-pair p{margin-bottom:0}
+@media(max-width:650px){.archive-entry-pair{gap:12px}.archive-entry-pair .game-log-block{padding:18px 14px}}

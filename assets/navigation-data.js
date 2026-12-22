@@ -15,5 +15,5 @@ window.craneNavigation = [
   { id: "gallery", label: "画廊", en: "Gallery", href: "index.html#gallery" },
   { id: "collection", label: "收藏", en: "Collection", href: "index.html#collection" },
   { id: "tools", label: "工具", en: "Tools", href: "index.html#tools" },
-  { id: "friends", label: "友链", en: "Friends", href: "index.html#friends" }
+  { id: "friends", label: "友链", en: "Friends", href: "friends.html" }
 ];

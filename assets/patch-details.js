@@ -2,7 +2,7 @@
   const local = location.protocol === "http:" && location.hostname === "127.0.0.1";
   const api = local ? "" : document.querySelector('meta[name="feedback-api"]')?.content;
   if (api === undefined || (!local && !/^https:\/\/[\w.-]+\.workers\.dev$/.test(api))) return;
-  const admin = local ? "/feedback/admin.html" : api + "/admin/";
+  const admin = local ? "/feedback/studio.html" : api + "/admin/";
   let clicks = 0, previous = 0;
   document.addEventListener("click", event => {
     const now = Date.now();

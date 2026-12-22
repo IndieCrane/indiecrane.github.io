@@ -10,3 +10,7 @@ textarea, input, select, button { color: inherit; background: #263e59; border: 1
 input[type="password"] { display: block; box-sizing: border-box; width: 100%; max-width: 28rem; }
 textarea { display: block; box-sizing: border-box; width: 100%; margin: 10px 0; min-height: 75px; resize: vertical; }
 button { cursor: pointer; margin-inline-end: 8px; }
+
+@font-face{font-family:"Crane Studio Serif";font-style:normal;font-weight:400;font-display:swap;src:url("/admin/content-font.woff2") format("woff2")}
+:root{font-family:"Crane Studio Serif","Noto Serif SC",serif;line-height:1.7}
+.workspace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.workspace-grid article{margin:0}.workspace-note{color:#bdc9d3;font-size:14px;margin:24px 0}#studio-actions{margin:20px 0}h1{font-size:30px}h2{font-size:23px}button,input,textarea,select{font:inherit}[hidden]{display:none!important}@media(max-width:540px){.workspace-grid{grid-template-columns:1fr}}

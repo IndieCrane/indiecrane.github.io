@@ -123,7 +123,7 @@ async function reactions(request, url, env) {
 }
 
 async function admin(request, url, env) {
-  if (["/admin/", "/admin/index.html", "/admin/admin.js", "/admin/admin.css"].includes(url.pathname) && request.method === "GET") {
+  if (["/admin/", "/admin/index.html", "/admin/admin.js", "/admin/admin.css", "/admin/content-font.woff2"].includes(url.pathname) && request.method === "GET") {
     const result = await env.ADMIN_ASSETS.fetch(request);
     const headers = new Headers(result.headers);
     for (const [name, value] of Object.entries(noStore)) headers.set(name, value);

@@ -1,3 +1,4 @@
+let showingComments = false;
 const list = document.querySelector("#entries");
 const filter = document.querySelector("#page");
 const review = document.querySelector("#review");
@@ -40,7 +41,10 @@ async function refresh() {
   const { entries: rows, pending, unprocessed } = await request("comments" + (selected ? "?page=" + encodeURIComponent(selected) : ""));
   if (selected !== filter.value) return;
   login.hidden = true;
-  panel.hidden = false;
+  panel.hidden = !showingComments;
+  document.querySelector("#studio-overview").hidden = showingComments;
+  document.querySelector("#studio-actions").hidden = false;
+  document.querySelector("#workspace-pending").textContent = "待审核 "+pending+" 条 · 未处理 "+unprocessed+" 条";
   pendingCount.textContent = "待审核：" + pending + " 条 · 未处理：" + unprocessed + " 条";
   list.replaceChildren();
   const visible = rows.filter(row => !review.value || row.status === review.value);
@@ -59,7 +63,7 @@ async function refresh() {
       const button = element("button", label);
       button.disabled = action === "reply" && !approved;
       button.addEventListener("click", async () => {
-        if (action === "delete" && !confirm("删除留言及截图？")) return;
+        if (action === "delete" && !confirm("删除这条留言？")) return;
         button.disabled = true;
         status.textContent = "";
         try {
@@ -79,6 +83,9 @@ function showLogin() {
   list.replaceChildren();
   pendingCount.textContent = "";
   panel.hidden = true;
+  showingComments = false;
+  document.querySelector("#studio-overview").hidden = true;
+  document.querySelector("#studio-actions").hidden = true;
   login.hidden = false;
 }
 function load() {
@@ -112,3 +119,6 @@ document.querySelector("#logout").addEventListener("click", async () => {
 for (const select of [filter, review]) select.addEventListener("change", load);
 document.querySelector("#refresh").addEventListener("click", load);
 load();
+
+document.querySelector("#open-comments").onclick=()=>{showingComments=true;load();};
+document.querySelector("#workspace-home").onclick=()=>{showingComments=false;load();};

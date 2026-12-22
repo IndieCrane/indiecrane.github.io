@@ -377,6 +377,7 @@ if (/^https?:$/.test(location.protocol)) {
     const url = new URL(anchor.href);
     if (url.origin !== location.origin || url.pathname === location.pathname ||
         !(url.pathname.endsWith(".html") || url.pathname.endsWith("/"))) return;
+    if(url.pathname.includes("/feedback/") || /\/(reviews|game-library)\.html$/.test(url.pathname)) return;
     event.preventDefault();
     openPage(url, true);
   });

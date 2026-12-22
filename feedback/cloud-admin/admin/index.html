@@ -4,20 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>留言管理 · Crane's Save File</title>
+  <title>站主工作室 · Crane's Save File</title>
   <link rel="stylesheet" href="/admin/admin.css">
   <script defer src="/admin/admin.js"></script>
 </head>
 <body>
   <main>
-    <h1>留言管理</h1>
+    <h1>站主工作室</h1>
     <form id="login">
       <label>站主登录密钥 <input type="password" name="key" required maxlength="64" autocomplete="current-password"></label>
       <button type="submit">登录</button>
     </form>
     <p id="status" role="status"></p>
-    <section id="panel" hidden>
-      <button type="button" id="logout">退出登录</button>
+    <section id="studio-overview" hidden>
+<p>Crane's Save File</p><h2>内容概览</h2>
+<div class="workspace-grid"><article><h3>游戏测评</h3><p>154 篇已公开</p><a href="https://indiecrane.github.io/feedback/review-library.html" target="_blank" rel="noopener noreferrer">查看测评目录 ↗</a></article>
+<article><h3>留言审核</h3><p id="workspace-pending"></p><button id="open-comments" type="button">管理留言 →</button></article></div>
+<p class="workspace-note">在线文章编辑、导入与 GitHub 发布尚未接通。目前请使用本地工作室编辑内容。</p></section>
+<div id="studio-actions" hidden><button id="workspace-home" type="button">工作室首页</button><button type="button" id="logout">退出登录</button></div>
+<section id="panel" hidden>
       <button type="button" id="refresh">刷新留言</button>
       <p id="pending-count" role="status"></p>
       <label>项目

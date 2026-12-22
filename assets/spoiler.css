@@ -1,0 +1,43 @@
+.steam-spoiler {background:#050505;border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 .14em;cursor:pointer;outline-offset:3px;}
+.steam-spoiler .spoiler-content,.steam-spoiler .spoiler-content * {color:transparent !important;text-shadow:none !important;text-decoration-color:transparent !important;}
+.steam-spoiler[data-visible="true"] {background:var(--panel-hover);}
+.steam-spoiler[data-visible="true"] .spoiler-content,.steam-spoiler[data-visible="true"] .spoiler-content * {color:var(--text) !important;text-decoration-color:currentColor !important;}
+.steam-spoiler[data-visible="true"] a[href] {color:var(--link) !important;}
+.steam-spoiler:focus-visible {outline:2px solid var(--accent);}
+.steam-spoiler a:not([href]) {pointer-events:none;}
+.bb-quote {border-inline-start:2px solid var(--line);padding-inline-start:12px;}
+span.bb-quote {box-decoration-break:clone;}
+.bb-author {font-weight:600;}
+.bb-list-item {white-space:pre-wrap;}
+.bb-rule {color:inherit;}
+.bb-heading {font-weight:650;}
+.spoiler-review {line-height:1.9;overflow-wrap:anywhere;}
+.spoiler-preview {max-width:1100px;margin:auto;padding:24px;}
+.spoiler-preview :is(button,select,input,textarea) {font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px;}
+.spoiler-preview textarea {width:100%;min-height:350px;resize:vertical;}
+.spoiler-preview pre {white-space:pre-wrap;overflow-wrap:anywhere;}
+.spoiler-controls {display:flex;flex-wrap:wrap;gap:10px;margin:18px 0;}
+.spoiler-summaries {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.spoiler-summaries button {text-align:left;}
+.spoiler-summaries p {font-size:13px;color:var(--muted);}
+.spoiler-controls button[aria-selected="true"] {border-color:var(--accent);color:var(--accent);}
+@media(max-width:600px){.spoiler-preview{padding:16px}.spoiler-summaries{grid-template-columns:1fr;}}
+
+.reading-options {display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:18px 0;border:1px solid var(--line);padding:12px;font-size:14px;}
+.reading-options legend {color:var(--muted);}
+.reading-options label {white-space:nowrap;}
+#reading-font-status {font-size:12px;color:var(--muted);}
+
+/* Local CMS comparison only: never included in the public site's styles. */
+#effect {overflow-x:auto;}
+.reading-comparison {display:grid;grid-template-columns:repeat(2,var(--reading-width,1052px));gap:24px;}
+.reading-comparison > section {min-width:0;}
+#reading-baseline {font-size:18px;line-height:1.9;}
+#reading-adjusted p {margin-block:var(--reading-paragraph-gap,.55em);}
+#reading-adjusted :is(h1,h2,h3,h4,h5,h6,.bb-heading) {font-family:var(--reading-heading-font, sans-serif);}
+.reading-options p {flex-basis:100%;margin:0;color:var(--muted);}
+
+#reading-adjusted .reading-paragraph-gap {display:block;height:var(--reading-paragraph-gap,.55em);}
+@font-face {font-family:"CMS Source Han Serif Preview";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/cms-source-han-serif.woff2") format("woff2");}
+@font-face {font-family:"CMS Zhuque Fangsong Preview";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/cms-zhuque.woff2") format("woff2");}
+@font-face {font-family:"CMS Noto Serif SC Preview";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/cms-noto-serif-sc.woff2") format("woff2");}
