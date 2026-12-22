@@ -1,0 +1,26 @@
+.feedback-list, .feedback-form, .feedback-actions { display: grid; gap: 12px; }
+.feedback-form[hidden] { display: none; }
+.feedback-form label, #feedback-admin label { display: grid; gap: 4px; }
+.feedback-form label[hidden] { display: none; }
+.feedback-form :is(input, textarea), #feedback-admin :is(input, textarea, select) {
+  width: 100%; min-width: 0; padding: 8px 10px;
+  font: inherit; color: var(--text); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 5px;
+}
+.feedback-form textarea, #feedback-admin textarea { min-height: 85px; resize: vertical; }
+.feedback-form button, #feedback-admin button {
+  justify-self: start; padding: 6px 12px; cursor: pointer;
+  color: var(--link); background: var(--panel); border: 1px solid var(--line); border-radius: 5px; font: inherit;
+}
+.feedback-form button:disabled, #feedback-admin button:disabled { opacity: .55; cursor: default; }
+.feedback-form .feedback-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.feedback-comment { margin-top: 12px; padding: 12px 16px; overflow-wrap: anywhere; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.feedback-comment :is(p, blockquote) { white-space: pre-line; }
+.feedback-comment a { color: var(--link); text-decoration: underline; }
+#feedback-pending-count { font-weight: 600; color: var(--accent); }
+.feedback-comment blockquote { margin: 10px 0 0; padding-inline-start: 10px; border-inline-start: 2px solid var(--line); }
+#feedback-admin { max-width: 760px; }
+#feedback-admin a, #feedback-admin summary { color: var(--link); }
+#feedback-admin textarea { margin-top: 10px; }
+#feedback-admin pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.feedback-actions { display: flex; flex-wrap: wrap; }

@@ -46,7 +46,7 @@ function setRelease(main) {
   const release = siteData?.releases?.[main.dataset.project];
   if (!release) return;
 
-  for (const field of ["version", "compatibility", "url"]) {
+  for (const field of ["version", "updated", "compatibility", "url"]) {
     if (!release[field]) continue;
     const value = main.querySelector(`[data-release="${field}"]`);
     value.removeAttribute("data-en");
@@ -60,6 +60,11 @@ function setRelease(main) {
       download.dataset.en = "Download ZIP";
       download.textContent = "下载 ZIP";
       value.replaceChildren(download);
+    } else if (field === "updated") {
+      const date = document.createElement("time");
+      date.dateTime = release.updated;
+      date.textContent = release.updated;
+      value.replaceChildren(date);
     } else {
       value.textContent = release[field];
       value.dataset.en = field === "compatibility" ? release.compatibilityEn ?? release[field] : release[field];
@@ -275,6 +280,7 @@ if (/^https?:$/.test(location.protocol)) {
       renderGameLog(main);
       renderFriends(main);
       setLanguage(currentLanguage);
+      document.dispatchEvent(new Event("site:page"));
       main.tabIndex = -1;
       main.focus({ preventScroll: true });
       const section = url.hash && document.getElementById(decodeURIComponent(url.hash.slice(1)));

@@ -11,6 +11,8 @@
   <script src="../assets/theme.js"></script>
   <link rel="stylesheet" href="../assets/fonts/fonts.css">
   <link rel="stylesheet" href="../assets/site.css?v=860f31772c22">
+  <link rel="stylesheet" href="../assets/feedback.css?v=e999cff9649a">
+  <meta name="feedback-api" content="https://crane-feedback.crane-save-file.workers.dev">
 </head>
 <body>
   <div class="wrap">
@@ -50,6 +52,8 @@
         <dl>
           <dt data-en="Patch version">补丁版本</dt>
           <dd data-release="version" data-en="To be announced">待公布</dd>
+          <dt data-en="Updated">更新日期</dt>
+          <dd data-release="updated" data-en="Date unavailable">暂未核实</dd>
           <dt data-en="Compatible editions">适用游戏版本</dt>
           <dd data-release="compatibility" data-en="To be confirmed">待确认</dd>
           <dt data-en="GitHub download">GitHub 下载</dt>
@@ -75,6 +79,19 @@
           </div>
         </article>
       </section>
+      <section id="feedback" aria-labelledby="feedback-title">
+        <h2 id="feedback-title" data-en="Comments and feedback">留言与反馈</h2>
+        <p class="feedback-offline" data-en="Comments are temporarily unavailable.">暂时无法连接留言服务。</p>
+        <div class="feedback-list"></div>
+        <form class="feedback-form" hidden>
+          <label><span data-en="Nickname">昵称</span><input name="nickname" maxlength="50" required></label>
+          <label><span data-en="Comment">留言</span><textarea name="body" maxlength="2000" required></textarea></label>
+          <small data-en="You can paste a link to a screenshot. Approved comments and their links are public.">可以贴图片链接。留言审核通过后，内容和链接会公开。</small>
+          <label class="feedback-trap" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+          <button type="submit" data-en="Submit for review">提交审核</button>
+        </form>
+        <p role="status"></p>
+      </section>
     </main>
     <footer>
       <p class="footer-signoff" lang="ja">いつか、また。</p>
@@ -86,8 +103,9 @@
       <div>© <span id="year">2026</span> IndiePixel / <span lang="zh-CN">雨宫竹鹤</span>. <span lang="en">All Rights Reserved.</span></div>
     </footer>
   </div>
-  <script src="../assets/site-data.js?v=38b183ffc618" defer></script>
-  <script src="../assets/site.js?v=fe7b54ccb562" defer></script>
+  <script src="../assets/site-data.js?v=fd9849fde2f7" defer></script>
+  <script src="../assets/site.js?v=8ff8a638e8ee" defer></script>
   <script src="../assets/player.js" defer></script>
+  <script src="../assets/feedback.js?v=ca776c60ce48" defer></script>
 </body>
 </html>

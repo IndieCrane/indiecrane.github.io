@@ -9,7 +9,7 @@ IndiePixel / 雨宫竹鹤的个人站。游戏记录、汉化分享和个人随�
 | [NO, THANK YOU!!!](projects/no-thank-you.html) | 原民间汉化组负责原译，雨宫竹鹤 IndiePixel 将其移植并适配至 Steam 版。 | 面向已购买 Steam 版的玩家，具体兼容版本和安装步骤见 [Steam 汉化指南](https://steamcommunity.com/sharedfiles/filedetails/?id=3817896610)。 |
 | [The Evolving World: Catalyst Wake](projects/catalyst-wake.html) | 雨宫竹鹤 IndiePixel & Codex。AI 辅助汉化，Extra 和开发者发言已汉化，界面仍为英文。 | 适用版本待确认，安装说明见 [Steam 汉化指南](https://steamcommunity.com/sharedfiles/filedetails/?id=3818932142)。 |
 
-使用补丁前，请准备自己的游戏本体，并核对指南或 Release 中列出的适用版本和安装步骤。GitHub Releases 只存放获准分发的补丁文件，不收录完整游戏。拿到实际文件、版本及分发许可后，才会在站点补上直链。
+使用补丁前，请准备自己的游戏本体，并核对指南或 Release 中列出的适用版本和安装步骤。GitHub Releases 只存放获准分发的补丁文件，不收录完整游戏。各项目详情页提供 [Chinese-Patches Releases](https://github.com/IndieCrane/Chinese-Patches/releases) 中已发布补丁的 ZIP 直链。
 
 ## 修改内容
 
@@ -19,7 +19,7 @@ IndiePixel / 雨宫竹鹤的个人站。游戏记录、汉化分享和个人随�
 
 ## 补丁和歌单
 
-- 补丁发布后，以项目文件名（去掉 `.html`）作为 `releases` 的键，填写实际补丁版本、兼容版本和 Release 的 ZIP 下载地址。只有填写地址后才显示下载链接。
+- 补丁发布后，以项目文件名（去掉 `.html`）作为 `releases` 的键，填写实际补丁版本、附件更新日期（YYYY-MM-DD）、兼容版本和 Release 的 ZIP 下载地址。旧版本仍可在补丁仓库的 Releases 中找到。只有填写地址后才显示下载链接。
 - 曲目独立填写歌名、歌手和获准公开使用的音频及封面地址。歌词条目的 `time` 是起始秒数，可加 `translation` 作为第二行。相对资源路径从站点根目录算起。
 - 修改网站内容后，将 `updated` 更新为实际改动日期。播放器的跨页续播按 HTTP(S) 网站工作，本地测试可在仓库根目录运行 `python -m http.server 8000`。
 
