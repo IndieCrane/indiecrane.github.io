@@ -61,6 +61,12 @@ function setRelease(main, update) {
       download.dataset.en = "Download ZIP";
       download.textContent = "下载 ZIP";
       value.replaceChildren(download);
+      const projectLink = main.querySelector("[data-release-page]");
+      if (projectLink) {
+        const assetURL = new URL(release.url);
+        const releasePath = assetURL.pathname.split("/releases/download/");
+        projectLink.href = assetURL.origin + releasePath[0] + "/releases/tag/" + releasePath[1].split("/")[0];
+      }
     } else if (field === "updated") {
       const date = document.createElement("time");
       date.dateTime = release.updated;
