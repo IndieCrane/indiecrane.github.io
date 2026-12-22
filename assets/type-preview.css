@@ -112,7 +112,7 @@ html[data-type-preview="editorial"]:lang(zh) .about p[data-en="Happy gaming."] {
 .game-log-linked { transition:background-color .18s ease,border-color .18s ease; }
 .game-log-linked:hover { background:var(--panel-hover,var(--panel)); border-color:var(--accent); filter:brightness(1.04); }
 .game-log-linked .game-log-link::after { cursor:pointer; }
-.archive-detail { display:grid !important;grid-template-columns:minmax(200px, .8fr) minmax(0,2fr);gap:20px 35px; }
+.archive-detail { display:grid;grid-template-columns:minmax(200px, .8fr) minmax(0,2fr);gap:20px 35px; }
 .archive-detail > h3 { grid-column:1/-1; }
 .archive-detail > :is(ol,ul,p) { grid-column:1; }
 .cover-wall { grid-column:2; display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 14px;align-content:start; }
@@ -136,3 +136,17 @@ html[data-type-preview="editorial"]:not([data-type-preview="original"]):lang(zh)
 }
 html[data-type-preview="editorial"] .game-log-block.game-log-linked:hover,
 html[data-type-preview="editorial"] .game-log-block.game-log-linked:has(.game-log-link:focus-visible) {border-color:var(--accent);background:var(--panel);filter:brightness(1.07);}
+
+main[data-archive] #game-log .game-log-layout {display:block;}
+main[data-archive] #game-log .game-log-stack {display:contents;}
+main[data-archive] #game-log .game-log-block {display:none;}
+main[data-archive="rankings"] #game-log [data-game-rankings] .game-log-block,
+main[data-archive="otome"] #game-log [data-game-otome],
+main[data-archive="waiting"] #game-log [data-game-waiting] {display:grid;}
+header nav {flex-wrap:wrap;}
+@media (min-width:701px) and (max-width:1200px) {
+  .wrap > header {height:auto;min-height:82px;display:grid;grid-template-columns:1fr auto;gap:14px;padding-block:18px;}
+  .wrap > header nav {grid-column:1/-1;grid-row:2;margin-left:0;gap:12px 24px;}
+  .wrap > header .header-actions {grid-column:2;grid-row:1;}
+}
+@media(max-width:700px) {header nav {margin-left:0;row-gap:10px;}}

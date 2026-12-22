@@ -317,7 +317,7 @@ if (/^https?:$/.test(location.protocol)) {
     navigation = request;
 
     try {
-      const response = await fetch(url, { signal: request.signal });
+      const response = await fetch(url, { signal: AbortSignal.any([request.signal, AbortSignal.timeout(6000)]) });
       if (!response.ok) throw new Error("Page unavailable");
       const next = new DOMParser().parseFromString(await response.text(), "text/html");
       const main = next.querySelector("main");

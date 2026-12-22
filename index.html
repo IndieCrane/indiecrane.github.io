@@ -8,12 +8,13 @@
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <title data-en-title="Crane's Save File">Crane's Save File</title>
-  <script src="assets/theme.js"></script>
-  <link rel="stylesheet" href="assets/fonts/fonts.css">
-  <link rel="stylesheet" href="assets/site.css?v=lyrics-20261222">
-  <link rel="stylesheet" href="assets/feedback.css?v=lyrics-20261222">
+  <script src="assets/theme.js?v=nav-final-20261222"></script>
+  <link rel="stylesheet" href="assets/fonts/fonts.css?v=nav-final-20261222">
+  <link rel="stylesheet" href="assets/site.css?v=nav-final-20261222">
+  <link rel="stylesheet" href="assets/feedback.css?v=nav-final-20261222">
   <meta name="feedback-api" content="https://crane-feedback.crane-save-file.workers.dev">
-  <link rel="stylesheet" href="assets/type-preview.css">
+  <link rel="stylesheet" href="assets/type-preview.css?v=nav-final-20261222">
+  <link rel="stylesheet" href="assets/navigation.css?v=nav-final-20261222">
 </head>
 <body>
   <div class="wrap">
@@ -21,10 +22,10 @@
       <a class="brand" href="#home"><span class="brand-mark" lang="en">Indie<span>Pixel</span></span> <span class="brand-divider" aria-hidden="true">·</span> <span class="brand-name" lang="zh-CN">雨宫<span>竹鹤</span></span></a>
       <nav aria-label="主导航" data-en-label="Main navigation">
         <a href="#home" data-en="Home">首页</a>
-        <a href="#game-log" data-en="Game Log">游戏档案</a>
-        <a href="#projects" data-en="Projects">作品</a>
-        <a href="#tools" data-en="Tools">工具</a>
-        <a href="friends.html" data-en="Friends">友链</a>
+        <a href="#projects" data-en="Patches">汉化</a>
+        <a href="#game-log" data-en="Archive">档案</a>
+        <a href="#essays" data-en="Essays">随笔</a>
+        <button class="site-menu" type="button" aria-controls="site-toc" aria-expanded="false" aria-label="完整目录" data-en-label="Table of Contents">☰</button>
       </nav>
       <div class="header-actions">
         <div class="language-switch" role="group" aria-label="语言" data-en-label="Language" hidden>
@@ -54,11 +55,11 @@
         <div class="about" id="about">
           <h1 class="hero-heading" lang="en">Crane's Save File</h1>
           <p class="hero-subtitle" data-en="Game notes · Fan translations · Personal essays">游戏记录 · 汉化分享 · 个人随笔</p>
-          <p data-en="NSL + PS4 + XGP. A half-decent gamer on just about any platform. My tastes are all over the place, and I’ll try just about anything. I love VNs, adventure games, and board games. Give me ensemble casts, medieval settings, Western fantasy, the Mafia, ninja, samurai, knights, wuxia, or butlers.">NSL + PS4 + XGP，半吊子的全平台玩家，混邪杂食无雷。热衷 VN/AVG 和桌游。钟爱群像、中世纪、西幻、黑手党，以及忍者、武士、骑士、武侠和执事题材。</p>
-          <p data-en="Story first. Art and voice acting are tied for second. I’m hopeless at combat and puzzles, and a firm believer in story mode.">剧情 ＞ 画风 ＝ 声优 ＞ 一切。战斗手残，解谜苦手，剧情模式坚定拥护者。</p>
-          <p><span data-en="A stray victim of Amamiya Mitsuru, and a loyal fan of ">野生的雨宫充受害者，</span><a href="http://pa-rade.jp/" target="_blank" rel="noopener noreferrer">Parade</a><span data-en=", ">、</span><a href="https://www.zachtronics.com/" target="_blank" rel="noopener noreferrer">Zachtronics</a><span data-en=", and "> 和 </span><a href="https://www.deconstructeam.com/" target="_blank" rel="noopener noreferrer">Deconstructeam</a><span data-en="."> 的忠实粉丝。</span></p>
+          <p data-en="NSL + PS4 + XGP. A half-decent gamer on just about any platform. My tastes are all over the place, and I’ll try just about anything. I love VNs, adventure games, and board games. Give me ensemble casts, medieval settings, Western fantasy, the Mafia, ninja, samurai, knights, wuxia, or butlers.">NSL + PS4 + XGP，半吊子的全平台玩家，混邪杂食无雷热衷 VN/AVG 和桌游钟爱群像、中世纪、西幻、黑手党，以及忍者、武士、骑士、武侠和执事题材</p>
+          <p data-en="Story first. Art and voice acting are tied for second. I’m hopeless at combat and puzzles, and a firm believer in story mode.">剧情 ＞ 画风 ＝ 声优 ＞ 一切战斗手残，解谜苦手，剧情模式坚定拥护者</p>
+          <p><span data-en="A stray victim of Amamiya Mitsuru, and a loyal fan of ">野生的雨宫充受害者，</span><a href="http://pa-rade.jp/" target="_blank" rel="noopener noreferrer">Parade</a><span data-en=", ">、</span><a href="https://www.zachtronics.com/" target="_blank" rel="noopener noreferrer">Zachtronics</a><span data-en=", and "> 和 </span><a href="https://www.deconstructeam.com/" target="_blank" rel="noopener noreferrer">Deconstructeam</a><span data-en="."> 的忠实粉丝</span></p>
           <h2 data-en="Favorite writers">喜欢的脚本家 / 编剧</h2>
-          <p data-en="Amamiya Mitsuru, Ren’ya Setoguchi, Gen Urobuchi, Shu Takumi, Kotaro Uchikoshi, 熊（原始鸟熊）, 田中口三才, and 倒神神倒.">雨宫充、濑户口廉也、虚渊玄、巧舟、打越钢太郎、熊（原始鸟熊）、田中口三才、倒神神倒。</p>
+          <p data-en="Amamiya Mitsuru, Ren’ya Setoguchi, Gen Urobuchi, Shu Takumi, Kotaro Uchikoshi, 熊（原始鸟熊）, 田中口三才, and 倒神神倒.">雨宫充、濑户口廉也、虚渊玄、巧舟、打越钢太郎、熊（原始鸟熊）、田中口三才、倒神神倒</p>
           <h2 data-en="Other things I like">其他要素</h2>
           <p data-en="Star Wars / Fate/Zero / Diarmuid / voice actors / Nobunaga Shimazaki / Agatha Christie / Japanese music / Onmyoji: The Card Game / gentle but formidable knights / bob cuts with bangs">星战 / Fate/Zero / 迪卢木多 / 声豚 / 岛崎信长 / 阿加莎 / 日音 / 百闻牌 / 温柔而强大的骑士役 / 妹妹头</p>
           <p data-en="Happy gaming.">祝各位游戏愉快。</p>
@@ -84,30 +85,8 @@
         </div>
       </section>
 
-      <section class="section" id="game-log" aria-labelledby="game-log-title" hidden>
-        <div class="section-head"><h2 id="game-log-title" data-en="Game Log">游戏档案</h2><span class="type-subtitle" lang="en">Game Log</span></div>
-        <div class="game-log-layout">
-          <div class="game-log-stack" data-game-rankings></div>
-          <div class="game-log-stack">
-<article class="game-log-block"><h3 data-en="Game Reviews">游戏测评</h3><p data-en="In development">待开发</p></article>
-            <article class="game-log-block" data-game-favorites hidden>
-              <h3 data-en="All-time favorites">心头好</h3>
-              <ul></ul>
-            </article>
-            <article class="game-log-block" data-game-waiting hidden>
-              <h3 data-en="Looking forward to">正在燥候</h3>
-              <p></p>
-            </article>
-            <article class="game-log-block" data-game-otome hidden>
-              <h3 data-en="Favorite Japanese otome games">日乙最爱</h3>
-              <p></p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="projects">
-        <div class="section-head"><h2 data-en="Projects">作品</h2><span class="type-subtitle" lang="en">Projects</span><span class="section-kicker" data-en="Chinese fan translations">中文汉化</span></div>
+      <section class="section" id="projects"><span class="directory-anchor" id="translation-projects" aria-hidden="true"></span>
+        <div class="section-head"><h2 data-en="Translations">汉化</h2><span class="type-subtitle" lang="en">Translations</span><span class="section-kicker" data-en="Chinese fan translations">中文汉化</span></div>
         <div class="cards">
           <article class="card">
             <span class="tag" data-en="BL · Visual Novel">BL · 视觉小说</span>
@@ -131,6 +110,34 @@
         </div>
       </section>
 
+      <section class="section" id="game-log" aria-labelledby="game-log-title" hidden><span class="directory-anchor" id="favorite-games" aria-hidden="true"></span><span class="directory-anchor" id="play-records" aria-hidden="true"></span>
+        <div class="section-head"><h2 id="game-log-title" data-en="Game Log">游戏档案</h2><span class="type-subtitle" lang="en">Game Log</span></div>
+        <div class="game-log-layout">
+          <div class="game-log-stack" data-game-rankings></div>
+          <div class="game-log-stack">
+<article class="game-log-block" id="game-reviews"><h3 data-en="Game Reviews">游戏测评</h3><p data-en="In development">待开发</p></article>
+            <article class="game-log-block" data-game-favorites hidden>
+              <h3 data-en="All-time favorites">心头好</h3>
+              <ul></ul>
+            </article>
+            <article class="game-log-block" data-game-waiting hidden>
+              <h3 data-en="Looking forward to">正在燥候</h3>
+              <p></p>
+            </article>
+            <article class="game-log-block" data-game-otome hidden>
+              <h3 data-en="Favorite Japanese otome games">日乙最爱</h3>
+              <p></p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="essays"><span class="directory-anchor" id="articles" aria-hidden="true"></span><span class="directory-anchor" id="notes" aria-hidden="true"></span><div class="section-head"><h2 data-en="Essays">个人随笔</h2><span class="type-subtitle" lang="en">Essays</span></div><p data-en="In development">待开发</p></section>
+
+      <section class="section" id="gallery"><span class="directory-anchor" id="pixel-art" aria-hidden="true"></span><span class="directory-anchor" id="other-art" aria-hidden="true"></span><div class="section-head"><h2 data-en="Gallery">画廊</h2><span class="type-subtitle" lang="en">Gallery</span></div><p data-en="Updates coming soon">待更新</p></section>
+
+      <section class="section" id="collection"><span class="directory-anchor" id="physical-games" aria-hidden="true"></span><span class="directory-anchor" id="merchandise" aria-hidden="true"></span><div class="section-head"><h2 data-en="Collection">收藏</h2><span class="type-subtitle" lang="en">Collection</span></div><p data-en="Updates coming soon">待更新</p></section>
+
       <section class="section" id="tools">
         <div class="section-head"><h2 data-en="Tools">工具</h2><span class="type-subtitle" lang="en">Tools</span><span class="section-kicker" data-en="Small utilities">个人小工具</span></div>
         <div class="cards">
@@ -146,6 +153,7 @@
         </div>
       </section>
 
+      <section class="section" id="friends"><div class="section-head"><h2 data-en="Friends">友链</h2><span class="type-subtitle" lang="en">Friends</span></div><p data-en="In development">待开发</p></section>
     </main>
 
     <footer>
@@ -158,13 +166,15 @@
       <div>© <span id="year">2026</span> IndiePixel / <span lang="zh-CN">雨宫竹鹤</span>. <span lang="en">All Rights Reserved.</span></div>
     </footer>
   </div>
-  <script src="assets/site-data.js?v=lyrics-20261222" defer></script>
-  <script src="assets/game-covers.js" defer></script>
-  <script src="assets/site.js?v=lyrics-20261222" defer></script>
-  <script src="assets/player.js" defer></script>
-  <script src="assets/feedback.js?v=lyrics-20261222" defer></script>
-  <script src="assets/patch-details.js" defer></script>
-  <script src="assets/type-preview.js" defer></script>
-<script src="assets/records.js" defer></script>
+  <script src="assets/site-data.js?v=nav-final-20261222" defer></script>
+  <script src="assets/game-covers.js?v=nav-final-20261222" defer></script>
+  <script src="assets/site.js?v=nav-final-20261222" defer></script>
+  <script src="assets/player.js?v=nav-final-20261222" defer></script>
+  <script src="assets/feedback.js?v=nav-final-20261222" defer></script>
+  <script src="assets/patch-details.js?v=nav-final-20261222" defer></script>
+  <script src="assets/type-preview.js?v=nav-final-20261222" defer></script>
+<script src="assets/records.js?v=nav-final-20261222" defer></script>
+  <script src="assets/navigation-data.js?v=nav-final-20261222" defer></script>
+  <script src="assets/navigation.js?v=nav-final-20261222" defer></script>
 </body>
 </html>

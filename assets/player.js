@@ -59,7 +59,6 @@
   let scrubbing = false;
   let showLyrics = true;
   let cues = [];
-  let currentCue;
 
   function updatePlayButton() {
     const label = audio.paused ? read("播放", "Play") : read("暂停", "Pause");
@@ -107,12 +106,9 @@
 
   function updateLyrics() {
     const cue = cues.findLast(line => line.time <= audio.currentTime);
-    if (cue !== currentCue) {
-      currentCue = cue;
-      primaryLyric.textContent = cue?.text ?? "";
-      translatedLyric.textContent = cue?.translation ?? "";
-    }
-    lyrics.hidden = !showLyrics || !cue || audio.paused;
+    primaryLyric.textContent = cue?.text ?? tracks[current]?.title ?? "";
+    translatedLyric.textContent = cue?.translation ?? "";
+    lyrics.hidden = !showLyrics;
   }
 
   function play() {
@@ -135,7 +131,7 @@
     playlist.children[index].firstElementChild.setAttribute("aria-current", "true");
     cues = (track.lyrics ?? []).slice().sort((first, second) => first.time - second.time);
     audio.src = new URL(track.src, base);
-    lyrics.hidden = true;
+    updateLyrics();
     play();
   }
 
@@ -189,6 +185,8 @@
   artist.textContent = tracks[0].artist;
   if (tracks[0].cover) { cover.src = new URL(tracks[0].cover, base); cover.hidden = false; }
   audio.volume = Number(get(".track-volume input").value);
+  cues = (tracks[0].lyrics ?? []).slice().sort((first, second) => first.time - second.time);
+  updateLyrics();
 
   for (const [index, track] of tracks.entries()) {
     const item = document.createElement("li");
