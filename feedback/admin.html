@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>留言管理 · 本地预览</title>
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/feedback.css">
+  <script defer src="../assets/feedback.js"></script>
+</head>
+<body>
+  <main class="wrap section" id="feedback-admin">
+    <a href="../index.html">返回网站</a>
+    <h1>留言管理</h1>
+    <p>本地预览。</p>
+    <form id="feedback-login">
+      <label>临时站主密码 <input required type="password" name="password" autocomplete="current-password"></label>
+      <button type="submit">登录</button>
+    </form>
+    <p role="status"></p>
+    <section id="feedback-panel" hidden>
+      <button type="button" id="feedback-logout">退出</button>
+      <button type="button" id="feedback-refresh">刷新留言</button>
+      <p id="feedback-pending-count" role="status"></p>
+      <label>项目
+        <select id="feedback-page">
+          <option value="">全部</option>
+          <option value="patient-s-remedy">患者S的救赎</option>
+          <option value="no-thank-you">NO, THANK YOU!!!</option>
+          <option value="catalyst-wake">The Evolving World: Catalyst Wake</option>
+        </select>
+      </label>
+      <label>审核状态 <select id="feedback-review"><option value="pending">未审核</option><option value="approved">已审核</option><option value="">全部</option></select></label>
+      <div id="feedback-admin-list"></div>
+    </section>
+  </main>
+</body>
+</html>

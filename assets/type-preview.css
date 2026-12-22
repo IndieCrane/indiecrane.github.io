@@ -1,0 +1,138 @@
+@import url("type-fonts.css");
+
+.type-preview { align-self: center; color: var(--muted); }
+.type-preview select { max-width: 100%; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: .27em; }
+:root[data-type-preview]:not([data-type-preview="original"]) {
+  --display-serif: "Cormorant Garamond", Georgia, serif;
+  --body-serif: "Noto Serif SC", "Songti SC", SimSun, serif;
+}
+:root[data-type-preview="brush"] { --display-zh: "Ma Shan Zheng", var(--body-serif); }
+:root[data-type-preview="editorial"] { --display-zh: var(--body-serif); }
+
+html[data-type-preview]:not([data-type-preview="original"]) :is(.hero-heading, .project-detail h1[lang="en"], .type-subtitle, .section-kicker) { font-family: var(--display-serif); }
+html[data-type-preview]:not([data-type-preview="original"]) :is(.hero-subtitle, .type-subtitle, .section-kicker) { font-style: italic; }
+html[data-type-preview]:not([data-type-preview="original"]):lang(zh) :is(.section-head h2, .hero-subtitle, .profile-bio > span:first-child) { font-family: var(--display-zh); font-weight: 400; font-style: normal; }
+html[data-type-preview]:not([data-type-preview="original"]):lang(zh) :is(.about, .project-detail) p:not(.project-tags, .project-kicker, :lang(ja)),
+html[data-type-preview]:not([data-type-preview="original"]):lang(zh) :is(.game-log-block p, .game-log-block li) { font-family: var(--body-serif); }
+html[data-type-preview]:not([data-type-preview="original"]) :is(.install-notes, .feedback-section) p { font-family: inherit !important; }
+html[data-type-preview]:not([data-type-preview="original"]) .profile-bio { line-height: 1.85; }
+html[data-type-preview]:not([data-type-preview="original"]) .profile-bio > span:first-child { font-size: 1.25em; color: var(--accent); }
+html[data-type-preview]:not([data-type-preview="original"]) .section-head { justify-content: start; flex-wrap: wrap; column-gap: .85rem; row-gap: .1rem; }
+.type-subtitle { display: none; }
+html[data-type-preview]:not([data-type-preview="original"]):lang(zh) .type-subtitle { display: inline; color: var(--muted); font-size: 1.1rem; }
+html[data-type-preview]:not([data-type-preview="original"]) .game-log-block { border-width: 0 0 0 1px; border-radius: 0; background: transparent; }
+html[data-type-preview]:not([data-type-preview="original"]) [data-game-rankings] .game-log-block { background: var(--panel); padding-block: 1.2rem; }
+html[data-type-preview]:not([data-type-preview="original"]) .game-log-block li:first-child { font-size: 1.2em; color: var(--text); margin-bottom: .3em; }
+html[data-type-preview]:not([data-type-preview="original"]) .game-log-block li + li { margin-top: .38em; }
+html[data-type-preview]:not([data-type-preview="original"]) .project-tags .tag { border: 0; border-inline-start: 2px solid var(--line); border-radius: 0; background: transparent; }
+html[data-type-preview]:not([data-type-preview="original"]) nav a { position: relative; }
+html[data-type-preview]:not([data-type-preview="original"]) nav a::after { content: ""; position: absolute; inset: auto .2em -.12em; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 150ms ease-out; }
+html[data-type-preview]:not([data-type-preview="original"]) nav a:is(:hover, :focus-visible, [aria-current])::after { transform: scaleX(1); }
+
+@media (max-width: 520px) { .type-preview { font-size: .84rem; } }
+@media (prefers-reduced-motion: reduce) { nav a::after { transition: none !important; } }
+
+html[data-type-preview]:not([data-type-preview="original"]) .about p[data-en="Happy gaming."] { color: var(--accent); margin-block: 1.3em; }
+html[data-type-preview]:not([data-type-preview="original"]):lang(zh) .about p[data-en="Happy gaming."] { font-family: var(--display-zh); font-size: 1.12em; }
+html[data-type-preview]:not([data-type-preview="original"]) .section + .section { margin-top: clamp(2.5rem, 6vw, 4.5rem); }
+.ranking-covers { display: none; }
+html[data-type-preview]:not([data-type-preview="original"]) .ranking-covers { display: flex; gap: .75rem; margin-block: .8rem 1.1rem; }
+.ranking-covers a { display: block; width: min(33%, 125px); }
+.ranking-covers img { display: block; width: 100%; height: auto; border-radius: 4px; border: 1px solid var(--line); }
+.ranking-covers a:is(:hover, :focus-visible) img { border-color: var(--accent); }
+html[data-type-preview="editorial"]:lang(zh) header nav a { font-family: var(--body-serif); font-weight: 400; letter-spacing: .06em; }
+.project-cover { float: right; width: min(19%, 190px); margin: 48px 0 24px 32px; }
+.project-cover img { width: 100%; height: auto; display: block; border-radius: 4px; }
+.game-log-entry-cards .card h3 { margin: .6rem 0; }
+@media(max-width: 760px) { .project-cover { float:none; width:110px; margin:24px 0 0 auto; } }
+
+/* Keep profile prose and game-log contents in their original UI typography. */
+html[data-type-preview]:not([data-type-preview="original"]):lang(zh) .about p:not(.hero-subtitle),
+html[data-type-preview]:not([data-type-preview="original"]) .about p[data-en="Happy gaming."],
+html[data-type-preview]:not([data-type-preview="original"]) .game-log-block :is(p, ol, ul, li) {
+  font-family: inherit;
+}
+html[data-type-preview]:not([data-type-preview="original"]) .game-log-block {
+  padding: 16px 20px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel);
+}
+html[data-type-preview]:not([data-type-preview="original"]) [data-game-rankings] .game-log-block { padding: 16px 20px; }
+html[data-type-preview]:not([data-type-preview="original"]) .game-log-block li:first-child { font-size: inherit; color: inherit; margin-bottom: 0; }
+html[data-type-preview]:not([data-type-preview="original"]) .game-log-block li + li { margin-top: 3px; }
+.game-log-linked { position: relative; }
+.game-log-link { color: inherit; text-decoration: none; }
+.game-log-link::after { content: ""; position: absolute; inset: 0; border-radius: 7px; }
+.game-log-linked:has(.game-log-link:hover) { border-color: var(--accent); }
+.game-log-link:focus-visible { outline: none; }
+.game-log-linked:has(.game-log-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.game-detail-cover { display: block; width: 120px; margin: 0 0 .6rem; }
+.game-detail-cover img { display: block; width: 100%; height: auto; border-radius: 4px; }
+
+html[data-type-preview]:not([data-type-preview="original"]) #game-log,
+html[data-type-preview]:not([data-type-preview="original"]) #game-log * { font-family: Inter, "Noto Sans SC", sans-serif !important; }
+.record-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:22px; }
+.record-card { position:relative; border:1px solid var(--line); border-radius:7px; overflow:hidden; background:var(--panel); }
+.record-card > img { width:100%; aspect-ratio: 3/4; object-fit:cover; display:block; }
+.record-card > div { padding:16px; }
+.record-card h3 { margin:0 0 10px; font-size:1.1rem; }
+.record-card p { color:var(--muted); font-size:.92rem; margin:0; }
+.record-card a { color:inherit; text-decoration:none; }
+.record-card a::after { content:""; position:absolute; inset:0; }
+.record-card:has(a:hover), .record-card:has(a:focus-visible) { border-color:var(--accent); }
+.record-detail { max-width:850px; margin:40px auto; }
+.record-detail > img { max-width:min(280px,70vw); max-height:420px; object-fit:contain; float:right; margin:0 0 25px 30px; }
+.record-detail dl { display:grid; grid-template-columns:auto 1fr; gap:10px 25px; }
+.record-detail::after { content:""; display:block; clear:both; }
+@media(max-width:600px) { .record-detail > img { float:none; margin:0 0 25px; } .music-panel { max-height:45dvh; overflow:auto; } }
+html[data-type-preview="editorial"]:lang(zh) #projects .section-head h2,
+html[data-type-preview="editorial"]:lang(zh) #projects .card h3 { font-family: "Noto Serif SC", "Songti SC", SimSun, serif; font-weight:400; }
+html[data-type-preview="editorial"] #projects .card h3:has([lang="en"]),
+html[data-type-preview="editorial"]:lang(en) #projects .card h3 { font-family:"Cormorant Garamond", Georgia, serif; font-weight:600; }
+html[data-type-preview="editorial"]:lang(zh) #projects .card p:not(.tag) { font-family:"Noto Serif SC", "Songti SC", SimSun, serif; }
+html[data-type-preview="editorial"] #projects .card:nth-child(n+2) h3 { font-family:"Cormorant Garamond", Georgia, serif; font-weight:600; }
+html[data-type-preview="editorial"]:lang(zh) .about p[data-en="Happy gaming."] { font-family: "Noto Serif SC", "Songti SC", SimSun, serif; font-size:1.12em; color:var(--accent); }
+@media (hover:hover) and (pointer:fine) {
+  .cursor-halo { position:fixed; left:0; top:0; width:24px; height:24px; border:1px solid var(--accent); border-radius:50%; pointer-events:none; z-index:9999; opacity:.65; transition:width .15s,height .15s,opacity .15s; transform:translate(-50%,-50%); }
+  .cursor-halo.active { width:36px; height:36px; opacity:1; }
+}
+.game-log-linked { transition:border-color .16s,background-color .16s; cursor:pointer; }
+.game-log-linked:hover { border-color:var(--accent); }
+.record-card p { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.netease-player { width:100%; height:90px; border:0; display:block; margin:10px 0; }
+@media (hover:hover) and (pointer:fine) {
+  .custom-cursor-ready, .custom-cursor-ready * { cursor:none !important; }
+  .cursor-halo { width:7px; height:7px; background:var(--accent); border:0; opacity:1; }
+  .cursor-halo.active { width:7px; height:7px; box-shadow:0 0 0 7px var(--panel),0 0 0 8px var(--accent); }
+}
+/* Final spacing, headings and interactions for the next preview. */
+html[data-type-preview]:not([data-type-preview="original"]) .section + .section { margin-top:0; }
+.section { padding-block:24px 30px; }
+html[data-type-preview="editorial"]:lang(zh) #game-log .section-head h2 { font-family:"Noto Serif SC",serif !important; font-weight:400; }
+html[data-type-preview="editorial"] #game-log .type-subtitle { font-family:"Cormorant Garamond",serif !important; }
+html[data-type-preview="editorial"]:lang(zh) .about p[data-en="Happy gaming."] { font-family:"Ma Shan Zheng",serif; }
+.game-log-linked { transition:background-color .18s ease,border-color .18s ease; }
+.game-log-linked:hover { background:var(--panel-hover,var(--panel)); border-color:var(--accent); filter:brightness(1.04); }
+.game-log-linked .game-log-link::after { cursor:pointer; }
+.archive-detail { display:grid !important;grid-template-columns:minmax(200px, .8fr) minmax(0,2fr);gap:20px 35px; }
+.archive-detail > h3 { grid-column:1/-1; }
+.archive-detail > :is(ol,ul,p) { grid-column:1; }
+.cover-wall { grid-column:2; display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 14px;align-content:start; }
+.cover-wall figure { margin:0;min-width:0; }
+.cover-wall img { display:block;width:100%;aspect-ratio:2/3;object-fit:contain;background:var(--panel);border-radius:5px; }
+.cover-wall figcaption { margin-top:8px;font-size:.85rem;line-height:1.5;overflow-wrap:anywhere; }
+.back-to-top { position:fixed;right:20px;bottom:25px;z-index:100;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;color:var(--accent);background:var(--panel);font-size:22px; }
+@media(min-width:1400px) {.cover-wall {grid-template-columns:repeat(4,minmax(0,1fr));}}
+@media(max-width:650px) {.archive-detail {grid-template-columns:1fr;} .cover-wall {grid-column:1;grid-template-columns:repeat(2,minmax(0,1fr));} }
+@media(hover:hover) and (pointer:fine) {
+.cursor-halo,.cursor-halo.active {width:10px;height:10px;box-shadow:none;transition:opacity .18s; }
+.cursor-halo::after {content:"";position:absolute;inset:-10px;border:1px solid var(--accent);border-radius:50%;opacity:0;transform:scale(.3);transition:transform .28s ease,opacity .22s ease;}
+.cursor-halo.active::after {opacity:.8;transform:scale(1);}
+}
+@media(prefers-reduced-motion:reduce) {.cursor-halo::after {transition:none;} }
+html[data-type-preview="editorial"]:not([data-type-preview="original"]):lang(zh) .about p[data-en="Happy gaming."] { font-family:"Ma Shan Zheng",serif; }
+html[data-type-preview="editorial"]:not([data-type-preview="original"]):lang(zh) .about p[data-en="Happy gaming."] { font-family:var(--display-zh); font-weight:400; font-style:normal; }
+@media(hover:hover) and (pointer:fine) {
+.cursor-halo,.cursor-halo.active {width:12px;height:12px;}
+.cursor-halo::after {inset:-7px;}
+}
+html[data-type-preview="editorial"] .game-log-block.game-log-linked:hover,
+html[data-type-preview="editorial"] .game-log-block.game-log-linked:has(.game-log-link:focus-visible) {border-color:var(--accent);background:var(--panel);filter:brightness(1.07);}

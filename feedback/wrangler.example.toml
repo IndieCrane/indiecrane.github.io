@@ -1,0 +1,21 @@
+name = "crane-feedback"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+SITE_ORIGIN = "https://indiecrane.github.io"
+
+[assets]
+directory = "./cloud-admin"
+binding = "ADMIN_ASSETS"
+run_worker_first = true
+
+[triggers]
+crons = ["20 3 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "crane-feedback"
+database_id = "REPLACE_WITH_FREE_D1_DATABASE_ID"

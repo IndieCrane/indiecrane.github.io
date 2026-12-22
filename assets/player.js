@@ -4,7 +4,7 @@
   const player = document.createElement("aside");
   player.className = "music-player";
   player.innerHTML = `
-    <section class="music-panel" id="music-panel" aria-labelledby="music-trigger" hidden>
+    <section class="music-panel" id="music-panel" aria-labelledby="music-trigger">
       <p class="music-empty"></p>
       <div class="music-content" hidden>
         <div class="track-information">
@@ -23,10 +23,10 @@
         </div>
         <label class="track-volume"><span></span><input type="range" min="0" max="1" value="0.65" step="0.05"></label>
         <p class="music-status" role="status" hidden></p>
-        <ol></ol>
+        <details class="music-playlist"><summary></summary><ol></ol></details>
       </div>
     </section>
-    <button type="button" class="music-trigger" id="music-trigger" aria-expanded="false" aria-controls="music-panel"></button>
+    <button type="button" class="music-trigger" id="music-trigger" aria-expanded="true" aria-controls="music-panel"></button>
     <audio preload="none"></audio>`;
   const lyrics = document.createElement("div");
   lyrics.className = "lyrics-strip";
@@ -56,6 +56,7 @@
   let order = tracks.map((_, index) => index);
   let shuffle = false;
   let loop = false;
+  let scrubbing = false;
   let showLyrics = true;
   let cues = [];
   let currentCue;
@@ -84,6 +85,7 @@
     loopButton.textContent = read("列表循环", "Repeat playlist");
     lyricsButton.textContent = read("歌词", "Lyrics");
     playlist.setAttribute("aria-label", read("歌单", "Playlist"));
+    get(".music-playlist summary").textContent = read("歌单", "Playlist");
     status.textContent = read("这首歌暂时无法播放。", "This track could not be played.");
     updatePlayButton();
   }
@@ -96,8 +98,10 @@
   function updateProgress() {
     progress.disabled = !Number.isFinite(audio.duration);
     progress.max = progress.disabled ? 0 : audio.duration;
-    progress.value = audio.currentTime;
-    elapsed.textContent = timeLabel(audio.currentTime);
+    if (!scrubbing && !audio.seeking) {
+      progress.value = audio.currentTime;
+      elapsed.textContent = timeLabel(audio.currentTime);
+    }
     total.textContent = timeLabel(audio.duration);
   }
 
@@ -120,6 +124,7 @@
 
   function selectTrack(index) {
     const track = tracks[index];
+    scrubbing = false;
     current = index;
     title.textContent = track.title;
     artist.textContent = track.artist;
@@ -147,7 +152,18 @@
   function switchPanel(open) {
     panel.hidden = !open;
     trigger.setAttribute("aria-expanded", String(open));
+    try {
+      localStorage.setItem("crane-player-expanded", String(open));
+    } catch { /* The panel still works when browser storage is unavailable. */ }
   }
+
+  try {
+    const saved = localStorage.getItem("crane-player-expanded");
+    if (saved === "true" || saved === "false") {
+      panel.hidden = saved === "false";
+      trigger.setAttribute("aria-expanded", saved);
+    }
+  } catch { /* Keep the initial state if storage is unavailable. */ }
 
   trigger.addEventListener("click", () => switchPanel(panel.hidden));
   player.addEventListener("keydown", event => {
@@ -159,12 +175,19 @@
   document.addEventListener("site:language", translatePlayer);
   translatePlayer();
 
-  if (!tracks.length) return;
+  if (!tracks.length) {
+    get(".music-content").hidden = false;
+    title.textContent = read("歌单待添加", "Playlist to be added");
+    artist.textContent = read("等待音频文件", "Awaiting audio files");
+    for (const control of player.querySelectorAll(".music-content button, .music-content input")) control.disabled = true;
+    return;
+  }
 
   get(".music-empty").hidden = true;
   get(".music-content").hidden = false;
   title.textContent = tracks[0].title;
   artist.textContent = tracks[0].artist;
+  if (tracks[0].cover) { cover.src = new URL(tracks[0].cover, base); cover.hidden = false; }
   audio.volume = Number(get(".track-volume input").value);
 
   for (const [index, track] of tracks.entries()) {
@@ -184,8 +207,10 @@
   });
   get(".previous-track").addEventListener("click", () => moveTrack(-1));
   get(".next-track").addEventListener("click", () => moveTrack(1));
-  shuffleButton.addEventListener("click", () => {
-    shuffle = !shuffle;
+  function setMode(mode) {
+    shuffle = mode === "shuffle";
+    loop = mode === "loop";
+    loopButton.setAttribute("aria-pressed", String(loop));
     shuffleButton.setAttribute("aria-pressed", String(shuffle));
     order = tracks.map((_, index) => index);
     if (shuffle) {
@@ -196,21 +221,31 @@
       }
       order.unshift(current);
     }
-  });
-  loopButton.addEventListener("click", () => {
-    loop = !loop;
-    loopButton.setAttribute("aria-pressed", String(loop));
-  });
+  }
+  shuffleButton.addEventListener("click", () => setMode(shuffle ? "normal" : "shuffle"));
+  loopButton.addEventListener("click", () => setMode(loop ? "normal" : "loop"));
   lyricsButton.addEventListener("click", () => {
     showLyrics = !showLyrics;
     lyricsButton.setAttribute("aria-pressed", String(showLyrics));
     updateLyrics();
   });
-  progress.addEventListener("input", () => { audio.currentTime = Number(progress.value); });
+  progress.addEventListener("input", () => {
+    scrubbing = true;
+    elapsed.textContent = timeLabel(Number(progress.value));
+  });
+  progress.addEventListener("change", () => {
+    scrubbing = false;
+    const position = Number(progress.value);
+    if (Number.isFinite(audio.duration)) audio.currentTime = Math.min(position, audio.duration);
+  });
+  for (const event of ["pointercancel", "blur"]) progress.addEventListener(event, () => {
+    scrubbing = false;
+    updateProgress();
+  });
   get(".track-volume input").addEventListener("input", event => { audio.volume = Number(event.target.value); });
   audio.addEventListener("ended", () => moveTrack(1, true));
   audio.addEventListener("error", () => { status.hidden = false; });
-  for (const event of ["loadedmetadata", "timeupdate", "emptied"]) {
+  for (const event of ["loadedmetadata", "timeupdate", "seeked", "emptied"]) {
     audio.addEventListener(event, () => {
       updateProgress();
       updateLyrics();

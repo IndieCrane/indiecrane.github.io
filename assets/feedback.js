@@ -96,13 +96,16 @@
     const status = admin.querySelector("[role=status]");
     const pendingCount = admin.querySelector("#feedback-pending-count");
     const filter = admin.querySelector("#feedback-page");
+    const review = admin.querySelector("#feedback-review");
     async function refresh() {
-      const { entries, pending } = await api("admin/comments");
-      pendingCount.textContent = "待审核：" + pending + " 条";
+      const { entries, pending, unprocessed } = await api("admin/comments");
+      pendingCount.textContent = "待审核：" + pending + " 条 · 未处理：" + unprocessed + " 条";
       login.hidden = true;
       panel.hidden = false;
       list.replaceChildren();
-      for (const entry of entries.filter(item => !filter.value || item.page === filter.value)) {
+      const visible = entries.filter(item => (!filter.value || item.page === filter.value) && (!review.value || item.status === review.value));
+      if (!visible.length) list.append(node("p", "这个筛选条件下暂无留言。"));
+      for (const entry of visible) {
         const card = node("article");
         card.className = "feedback-comment";
         const approved = entry.status === "approved";
@@ -146,7 +149,7 @@
       } catch (error) { status.textContent = message(error); }
     });
     admin.querySelector("#feedback-refresh").addEventListener("click", () => refresh().catch(error => { status.textContent = message(error); }));
-    filter.addEventListener("change", () => refresh().catch(error => { status.textContent = message(error); }));
+    for (const select of [filter, review]) select.addEventListener("change", () => refresh().catch(error => { status.textContent = message(error); }));
     admin.querySelector("#feedback-logout").addEventListener("click", async () => {
       await api("admin/logout", {});
       list.replaceChildren();

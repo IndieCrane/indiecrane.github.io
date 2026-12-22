@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>留言管理 · Crane's Save File</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script defer src="/admin/admin.js"></script>
+</head>
+<body>
+  <main>
+    <h1>留言管理</h1>
+    <form id="login">
+      <label>站主登录密钥 <input type="password" name="key" required maxlength="64" autocomplete="current-password"></label>
+      <button type="submit">登录</button>
+    </form>
+    <p id="status" role="status"></p>
+    <section id="panel" hidden>
+      <button type="button" id="logout">退出登录</button>
+      <button type="button" id="refresh">刷新留言</button>
+      <p id="pending-count" role="status"></p>
+      <label>项目
+        <select id="page">
+          <option value="">全部</option>
+          <option value="patient-s-remedy">患者S的救赎</option>
+          <option value="no-thank-you">NO, THANK YOU!!!</option>
+          <option value="catalyst-wake">The Evolving World: Catalyst Wake</option>
+        </select>
+      </label>
+      <label>审核状态 <select id="review"><option value="pending">未审核</option><option value="approved">已审核</option><option value="">全部</option></select></label>
+      <div id="entries"></div>
+    </section>
+  </main>
+</body>
+</html>

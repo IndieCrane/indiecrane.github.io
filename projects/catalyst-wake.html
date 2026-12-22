@@ -10,9 +10,10 @@
   <title data-en-title="The Evolving World: Catalyst Wake — Crane's Save File">The Evolving World: Catalyst Wake — Crane's Save File</title>
   <script src="../assets/theme.js"></script>
   <link rel="stylesheet" href="../assets/fonts/fonts.css">
-  <link rel="stylesheet" href="../assets/site.css?v=860f31772c22">
-  <link rel="stylesheet" href="../assets/feedback.css?v=e999cff9649a">
+  <link rel="stylesheet" href="../assets/site.css?v=lyrics-20261222">
+  <link rel="stylesheet" href="../assets/feedback.css?v=lyrics-20261222">
   <meta name="feedback-api" content="https://crane-feedback.crane-save-file.workers.dev">
+  <link rel="stylesheet" href="../assets/type-preview.css">
 </head>
 <body>
   <div class="wrap">
@@ -33,7 +34,8 @@
         <button type="button" class="theme-toggle" aria-label="浅色模式" aria-pressed="false" hidden><span aria-hidden="true">☀</span></button>
       </div>
     </header>
-    <main class="project-detail" data-project="catalyst-wake">
+    <aside class="project-cover"><a href="https://store.steampowered.com/app/1600470/" target="_blank" rel="noopener noreferrer"><img src="../assets/game-log/steam-1600470.jpg" alt="The Evolving World: Catalyst Wake"></a></aside>
+    <main class="project-detail" data-project="catalyst-wake" data-reaction-target="patch:catalyst-wake">
       <a class="project-link" href="../index.html#projects" data-en="← All translations">← 全部汉化作品</a>
       <h1 lang="en">The Evolving World: Catalyst Wake</h1>
       <p class="project-tags"><span class="tag" data-en="Visual Novel">视觉小说</span></p>
@@ -64,9 +66,60 @@
           <a class="project-link" href="https://www.bilibili.com/video/BV1Q6WF6EEnx/" data-en="Bilibili translation video" target="_blank" rel="noopener noreferrer">B 站汉化视频</a>
         </div>
       </section>
-      <section>
+      <section class="install-notes" id="installation">
         <h2 data-en="Installation">安装说明</h2>
-        <p data-en="You’ll need your own copy of the game. The compatible editions and installation steps will be listed here once the patch release is ready.">请准备自己的游戏本体。适用版本与安装步骤会随补丁发布一同补充。</p>
+        <p><strong data-en="This patch does not include the game. Please purchase and install a legitimate copy before using the patch.">本补丁不包含游戏本体，请自行购买并安装正版游戏后使用。</strong></p>
+        <details><summary>The Evolving World: Catalyst Wake 简体中文补丁｜使用须知</summary><div>
+<pre><code class="language-text">By 雨宫竹鹤 / IndiePixel &amp; Codex
+   ↑ 打杂工                ↑ 主要负责
+</code></pre>
+</div></details>
+        <details><summary>更新记录</summary><div>
+<ul>
+<li>2026/12/21 由于网盘链接不稳定，补丁统一迁移至个人网站发布，文件由 GitHub Releases 托管。后续版本更新及下载请以个人网站为准。</li>
+</ul>
+</div></details>
+        <details><summary>汉化说明</summary><div>
+<p>本补丁基于 Steam 版《The Evolving World: Catalyst Wake》制作，面向简体中文玩家。安装后可在原英文游戏中显示已完成的中文内容，无需切换游戏语言。</p>
+<p>目前包含主线剧情与旁白、剧情内开发者评论、幕后文章，以及章节解锁的人物资料、属性卡和性格提示。人物姓名、组织名称及游戏 UI 保留英文，例如 Mistslayer、Truthteller 和 Humans in Hiding。</p>
+<p>译文以大语言模型翻译为基础并经过整理，仍可能有漏译、措辞不自然、文本溢出或显示异常。欢迎在发布帖下留言反馈；如果方便，请附截图、章节或附近台词。</p>
+</div></details>
+        <details><summary>发布渠道与反馈</summary><div>
+<ul>
+<li><strong>个人网站：<a href="https://indiecrane.github.io/" target="_blank" rel="noopener noreferrer">Crane's Save File</a></strong>（补丁下载、版本更新及留言反馈）</li>
+<li><strong><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3818932142" target="_blank" rel="noopener noreferrer">Steam 社区指南</a></strong>（安装说明及问题反馈）</li>
+<li><strong><a href="https://www.bilibili.com/video/BV1Q6WF6EEnx/" target="_blank" rel="noopener noreferrer">B 站汉化视频</a></strong>（汉化展示及问题反馈）</li>
+</ul>
+</div></details>
+        <details open><summary>安装方法</summary><div>
+<ol>
+<li>完全退出游戏。</li>
+<li>解压补丁压缩包。</li>
+<li>将解压得到的 <code>game</code> 文件夹复制到游戏根目录，并与原有 <code>game</code> 文件夹合并；出现覆盖提示时选择替换补丁涉及的文件。</li>
+</ol>
+<p>游戏根目录中应能看到游戏启动程序和 <code>game</code> 文件夹。可在 Steam 库中右击游戏名称，选择“管理”→“浏览本地文件”打开。</p>
+</div></details>
+        <details><summary>注意事项</summary><div>
+<ol>
+<li>本补丁面向 Steam 版制作，其他版本或不同游戏版本可能因脚本、资源结构差异而无法正常使用。</li>
+<li>安装前建议备份游戏存档以及将被覆盖的文件。补丁不会包含游戏本体，也不会覆盖存档目录。</li>
+<li>本补丁使用 Windows 系统自带的 Microsoft YaHei（微软雅黑）作为简体中文字体回退；其他操作系统及 Steam Deck 的显示效果尚未确认。</li>
+<li>游戏 UI、角色姓名和组织名称按要求保留英文；少量图片中的装饰性英文也可能保留。</li>
+<li>本补丁不需要联网或配置 API Key。API Key 未包含在补丁中。</li>
+<li>游戏更新后，Steam 可能恢复被补丁替换的文件；如中文失效，请重新安装与当前游戏版本匹配的补丁。</li>
+<li>如需卸载，可在 Steam 库中打开游戏“属性”→“已安装文件”→“验证游戏文件的完整性”，让 Steam 恢复原始文件。请勿删除整个游戏目录或存档文件夹。</li>
+<li>如果仍遇到缺字、方框或排版异常，请在反馈时附上截图、系统语言和游戏版本。</li>
+</ol>
+</div></details>
+        <details><summary>免责声明</summary><div>
+<ol>
+<li>本补丁为个人兴趣制作的免费作品，仅供学习与交流使用，不得用于商业用途或收费下载。</li>
+<li>本补丁不包含完整游戏本体，请自行购买并安装正版游戏。</li>
+<li>游戏及其角色、素材和原文的版权归原作者及相关权利方所有。喜欢本作请支持正版。</li>
+<li>不同设备、系统和游戏版本可能存在兼容差异；安装前请自行备份存档和游戏文件。使用本补丁造成的问题请优先通过备份或 Steam 文件验证恢复。</li>
+<li>请勿将本补丁与游戏本体打包传播，或用于收费整合包、付费下载渠道。</li>
+</ol>
+</div></details>
       </section>
       <section id="feedback" aria-labelledby="feedback-title">
         <h2 id="feedback-title" data-en="Comments and feedback">留言与反馈</h2>
@@ -92,9 +145,13 @@
       <div>© <span id="year">2026</span> IndiePixel / <span lang="zh-CN">雨宫竹鹤</span>. <span lang="en">All Rights Reserved.</span></div>
     </footer>
   </div>
-  <script src="../assets/site-data.js?v=fd9849fde2f7" defer></script>
-  <script src="../assets/site.js?v=8ff8a638e8ee" defer></script>
+  <script src="../assets/site-data.js?v=lyrics-20261222" defer></script>
+  <script src="../assets/game-covers.js" defer></script>
+  <script src="../assets/site.js?v=lyrics-20261222" defer></script>
   <script src="../assets/player.js" defer></script>
-  <script src="../assets/feedback.js?v=ca776c60ce48" defer></script>
+  <script src="../assets/feedback.js?v=lyrics-20261222" defer></script>
+  <script src="../assets/patch-details.js" defer></script>
+  <script src="../assets/type-preview.js" defer></script>
+<script src="../assets/records.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,12 @@
+:root { color-scheme: dark; background: #263e59; color: #f3f1eb; font: 16px/1.6 system-ui, sans-serif; }
+main { width: min(720px, calc(100% - 36px)); margin: 36px auto; }
+a { color: #d9b879; }
+label { display: block; margin: 16px 0; }
+article { padding: 14px; margin: 12px 0; background: #304b68; border: 1px solid #57718a; border-radius: 6px; overflow-wrap: anywhere; }
+article p { white-space: pre-wrap; }
+article h2 { font-size: 18px; margin: 0; }
+#pending-count { font-weight: 600; color: #d9b879; }
+textarea, input, select, button { color: inherit; background: #263e59; border: 1px solid #899aab; border-radius: 4px; padding: 5px 9px; font: inherit; }
+input[type="password"] { display: block; box-sizing: border-box; width: 100%; max-width: 28rem; }
+textarea { display: block; box-sizing: border-box; width: 100%; margin: 10px 0; min-height: 75px; resize: vertical; }
+button { cursor: pointer; margin-inline-end: 8px; }

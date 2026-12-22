@@ -24,3 +24,14 @@
 #feedback-admin textarea { margin-top: 10px; }
 #feedback-admin pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .feedback-actions { display: flex; flex-wrap: wrap; }
+.patch-reaction {
+  margin-inline-start: .65rem; padding: 2px 7px; border: 1px solid var(--line);
+  border-radius: 5px; color: var(--muted); background: transparent; cursor: pointer; font: inherit; font-size: .8rem;
+}
+.patch-reaction[aria-pressed="true"], .patch-reaction:hover { color: var(--accent); }
+.install-notes details { border-bottom: 1px solid var(--line); }
+.install-notes summary { cursor: pointer; padding: .6rem 0; }
+.install-notes details > div { padding: 0 .25rem .75rem 1rem; }
+.install-notes img { max-width: 100%; height: auto; }
+.install-notes :is(table,pre) { display: block; max-width: 100%; overflow: auto; }
+.install-notes a { color: var(--link); text-decoration: underline; }

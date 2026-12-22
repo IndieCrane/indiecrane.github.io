@@ -42,8 +42,9 @@ function setLanguage(language) {
   document.dispatchEvent(new Event("site:language"));
 }
 
-function setRelease(main) {
-  const release = siteData?.releases?.[main.dataset.project];
+function setRelease(main, update) {
+  const fallback = siteData?.releases?.[main.dataset.project];
+  const release = update ? { ...fallback, ...update } : fallback;
   if (!release) return;
 
   for (const field of ["version", "updated", "compatibility", "url"]) {
@@ -67,7 +68,7 @@ function setRelease(main) {
       value.replaceChildren(date);
     } else {
       value.textContent = release[field];
-      value.dataset.en = field === "compatibility" ? release.compatibilityEn ?? release[field] : release[field];
+      if (field === "compatibility") value.dataset.en = release.compatibilityEn ?? release[field];
     }
   }
 }
@@ -76,7 +77,16 @@ function appendGames(list, games, englishTitles) {
   for (const game of games) {
     const item = document.createElement("li");
     item.textContent = game;
-    if (Object.hasOwn(englishTitles, game)) item.dataset.en = englishTitles[game];
+    const isDetail = /\/(top-games|otome|waiting)\.html$/.test(location.pathname);
+    const name = englishTitles[game] ?? game;
+    const cover = window.craneGameCovers?.[name] ?? window.craneGameCovers?.[game];
+    if (Object.hasOwn(englishTitles, game)) {
+      const title = document.createElement("span");
+      title.textContent = game;
+      title.dataset.en = englishTitles[game];
+      const text = [...item.childNodes].find(node => node.nodeType === Node.TEXT_NODE);
+      text?.replaceWith(title);
+    }
     list.append(item);
   }
 }
@@ -86,7 +96,6 @@ function renderGameLog(main) {
   const data = siteData?.gameLog;
   if (!section || !data) return;
   const englishTitles = data.englishTitles ?? {};
-
   const rankings = section.querySelector("[data-game-rankings]");
   for (const { year, games } of data.rankings) {
     if (!games.length) continue;
@@ -97,7 +106,8 @@ function renderGameLog(main) {
     heading.textContent = `${year} 通关 TOP ${games.length}`;
     heading.dataset.en = `Top ${games.length} Games Finished in ${year}`;
     appendGames(list, games, englishTitles);
-    block.append(heading, list);
+    block.append(heading);
+    block.append(list);
     rankings.append(block);
   }
   rankings.hidden = rankings.children.length === 0;
@@ -111,13 +121,65 @@ function renderGameLog(main) {
   upcoming.textContent = data.waiting.map(game => game.title).join("、") + "……更新。";
   upcoming.dataset.en = data.waiting.map(game => game.en ?? englishTitles[game.title] ?? game.title).join(" · ");
   waiting.hidden = data.waiting.length === 0;
+  if (location.pathname.endsWith("/waiting.html")) {
+    const list = document.createElement("ul");
+    appendGames(list, data.waiting.map(game => game.title === "Lesson 官英" ? "Lesson" : game.title), englishTitles);
+    upcoming.replaceWith(list);
+  }
 
   const otome = section.querySelector("[data-game-otome]");
   const otomeOrder = otome.querySelector("p");
   otomeOrder.textContent = data.otome.join(" ＞ ");
   otomeOrder.dataset.en = data.otome.map(game => englishTitles[game] ?? game).join(" > ");
   otome.hidden = data.otome.length === 0;
+  if (location.pathname.endsWith("/otome.html")) {
+    const list = document.createElement("ul");
+    appendGames(list, data.otome, englishTitles);
+    otomeOrder.replaceWith(list);
+  }
   section.hidden = rankings.hidden && favorites.hidden && waiting.hidden && otome.hidden;
+  const detail = /\/(top-games|otome|waiting)\.html$/.test(location.pathname);
+  if (detail) {
+    const selected = location.pathname.endsWith("top-games.html") ? rankings.firstElementChild :
+      location.pathname.endsWith("otome.html") ? otome : waiting;
+    if (selected) {
+      selected.classList.add("archive-detail");
+      const wall = document.createElement("div");
+      wall.className = "cover-wall";
+      const games = selected === otome ? data.otome : selected === waiting ? data.waiting.map(game=>game.title==="Lesson 官英"?"Lesson":game.title) : data.rankings[0].games;
+      for (const game of games) {
+        const name = englishTitles[game] ?? game;
+        const cover = window.craneGameCovers?.[name] ?? window.craneGameCovers?.[game];
+        const figure = document.createElement("figure");
+        const caption = document.createElement("figcaption");
+        caption.textContent = game; caption.dataset.en = name;
+        if (cover) {
+          const link=document.createElement("a"); link.href=cover.url; link.target="_blank";link.rel="noopener noreferrer";
+          const img=new Image();img.src=new URL(cover.src,siteRoot);img.alt=name;img.loading="lazy";link.append(img);figure.append(link);
+        }
+        figure.append(caption);wall.append(figure);
+      }
+      selected.append(wall);
+    }
+  }
+
+  for (const [block, file] of [
+    ...[...rankings.children].map(block => [block, "top-games.html"]),
+    [waiting, "waiting.html"], [otome, "otome.html"]
+  ]) {
+    if (!block || block.hidden || detail) continue;
+    block.classList.add("game-log-linked");
+    const heading = block.querySelector("h3");
+    if (!heading) continue;
+    const link = document.createElement("a");
+    link.className = "game-log-link";
+    link.href = new URL(file, siteRoot);
+    link.textContent = heading.textContent;
+    if (heading.dataset.en) link.dataset.en = heading.dataset.en;
+    heading.replaceChildren(link);
+    delete heading.dataset.en;
+  }
+
 }
 
 function renderFriends(main) {
@@ -273,6 +335,12 @@ if (/^https?:$/.test(location.protocol)) {
       });
       if (push) history.pushState(null, "", url);
       displayedPath = url.pathname;
+      document.querySelector(".project-cover")?.remove();
+      const nextCover = next.querySelector(".project-cover");
+      if (nextCover) {
+        for (const image of nextCover.querySelectorAll("img[src]")) image.src = new URL(image.getAttribute("src"), url);
+        document.querySelector("main").before(nextCover);
+      }
       document.querySelector("main").replaceWith(main);
       chineseTitle = title.textContent;
       englishTitle = title.dataset.enTitle;
