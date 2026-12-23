@@ -1,8 +1,10 @@
-(async()=>{
-  const $=s=>document.querySelector(s),el=(t,text)=>{const n=document.createElement(t);if(text!==undefined)n.textContent=text;return n;};
+const reviewAssetRoot=new URL('../',document.currentScript.src);
+window.mountCraneReviews=async()=>{
+  const pageMain=document.querySelector('main[data-page="reviews"]');if(!pageMain||pageMain.dataset.mounted)return;pageMain.dataset.mounted='true';
+  const $=s=>pageMain.querySelector(s),el=(t,text)=>{const n=document.createElement(t);if(text!==undefined)n.textContent=text;return n;};
   const params=new URLSearchParams(location.search);let saved=[],samples=[],rendered=[],contentIndex=null,page=Math.max(1,Number(params.get("page"))||1),pageCount=1;
-  const localMode=["127.0.0.1","localhost"].includes(location.hostname);
-  const siteRoot=new URL("../",document.currentScript?.src||new URL("/assets/review-library.js",location.href));
+  const localMode=false;
+  const siteRoot=reviewAssetRoot;
   let staticData;
   async function api(path,data){
     if(!localMode){
@@ -24,11 +26,12 @@
   }
   function safe(value,image=false){if(typeof value!=="string")return "";if(image&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value))return value;if(image&&value.startsWith("/assets/")&&!value.includes(".."))return value;try{const u=new URL(value);return ["http:","https:"].includes(u.protocol)?u.href:"";}catch{return "";}}
   function cover(value,title){const src=safe(value,true);if(!src){const fallback=el("div",title+" · 封面待补充");fallback.className="cover-missing";return fallback;}const img=el("img");img.src=src;img.alt=title;img.loading="lazy";img.addEventListener("load",()=>{if(img.naturalWidth>img.naturalHeight)img.classList.add("cover-landscape-source");});img.addEventListener("error",()=>img.replaceWith(cover("",title)),{once:true});return img;}
-  function card(record){const x=record.item,r=record.result,a=el("a");a.className="review-card";a.href="review-library.html?id="+encodeURIComponent(x.id)+(record.sample?"&sample=1":"")+"&source="+$("#library-source").value+"&returnPage="+page+"&returnQuery="+encodeURIComponent($("#review-search").value);a.append(cover(x.game?.portrait||x.cover,x.game?.name||x.title),el("h2",x.title));const meta=el("p",(x.game?.verdict||x.category||"随笔")+(localMode?(" · "+(record.sample?"样例":x.status==="published"?"本地已展示":"草稿")):""));meta.className="review-meta";const excerpt=el("p",r.summary.replace(/https?:\/\/\S+/g,"").replace(/\s+/g," ").trim().slice(0,72)||"这篇内容含有剧透，请进入详情阅读。");excerpt.className="review-excerpt";a.append(meta,excerpt);return a;}
+  function card(record){const x=record.item,r=record.result,a=el("a");a.className="review-card";a.href=new URL("feedback/review-library.html",siteRoot).href+"?id="+encodeURIComponent(x.id)+(record.sample?"&sample=1":"")+"&source="+$("#library-source").value+"&returnPage="+page+"&returnQuery="+encodeURIComponent($("#review-search").value);a.append(cover(x.game?.portrait||x.cover,x.game?.name||x.title),el("h2",x.title));const meta=el("p",(x.game?.verdict||x.category||"随笔")+(localMode?(" · "+(record.sample?"样例":x.status==="published"?"本地已展示":"草稿")):""));meta.className="review-meta";const excerpt=el("p",r.summary.replace(/https?:\/\/\S+/g,"").replace(/\s+/g," ").trim().slice(0,72)||"这篇内容含有剧透，请进入详情阅读。");excerpt.className="review-excerpt";a.append(meta,excerpt);return a;}
   function filter(reset=false){
     if(reset)page=1;
     const query=$("#review-search").value.toLowerCase(),grid=$("#review-grid");
-    const matching=rendered.filter(record=>(record.item.title+" "+record.result.indexText).toLowerCase().includes(query));
+    const verdict=$("#review-verdict").value;
+    const matching=rendered.filter(record=>(!verdict||record.item.game?.verdict===verdict)&&(record.item.title+" "+record.result.indexText).toLowerCase().includes(query));
     pageCount=Math.max(1,Math.ceil(matching.length/15));page=Math.min(pageCount,Math.max(1,Math.trunc(page)||1));
     grid.replaceChildren(...matching.slice((page-1)*15,page*15).map(card));
     if(!matching.length)grid.textContent="暂无匹配的内容。";
@@ -51,10 +54,10 @@
   function goPage(n){page=n;filter();$("#review-grid").scrollIntoView?.({block:"start",behavior:"auto"});}
 
   async function catalogue(){const source=$("#library-source").value;const list=source==="samples"?samples:saved.filter(x=>source==="published"?x.status==="published":!["deleted","archived"].includes(x.status));const key=source;$("#reader-status").textContent="正在整理存档…";if(source==="samples"){rendered=await Promise.all(list.map(async item=>({item,result:await api("admin/render-content",item),sample:true})));}else{contentIndex??=await api("admin/content-index");const ids=new Set(list.map(x=>x.id));rendered=contentIndex.filter(x=>ids.has(x.item.id)).map(x=>({...x,sample:false}));}if($("#library-source").value!==key)return;$("#reader-status").textContent="";filter();}
-  async function detail(x,sample){$("#detail").hidden=false;$("#catalogue").hidden=true;$("#reader-status").textContent="";document.title=x.title+" — Crane's Save File";$("#detail-title").textContent=x.title;$("#detail-state").textContent=x.placeholder?"测评待补充":sample?"样例 · 未导入":x.status==="published"?(localMode?"本地已展示":"游戏测评"):"草稿预览";const image=x.cover||x.game?.landscape;$("#landscape-wrap").append(cover(image,x.game?.name||x.title));const info=x.game||{};for(const [label,value]of [["游戏",info.name],["撰写时间",info.written||x.date],["原测评编辑时间",info.edited],["网站编辑时间",x.updated?new Date(x.updated).toLocaleString():null],["游玩时长",info.hours],["评价",info.verdict]]){if(value)$("#game-information").append(el("dt",label),el("dd",value));}for(const [label,url]of [["Steam 商店",info.steam],...(info.vndbLinks?.length?info.vndbLinks.map(x=>[info.vndbLinks.length>1?"VNDB · "+x.title:"VNDB",x.url]):[["VNDB",info.vndb]]),["Steam 原测评",info.reviewUrl||x.imported?.url]]){const href=safe(url);if(!href)continue;const a=el("a",label+" ↗");a.href=href;a.target="_blank";a.rel="noopener noreferrer";$("#game-links").append(a);}$("#review-tags").textContent=(x.tags||[]).map(t=>"#"+t).join("  ");const result=await api("admin/render-content",x);$("#review-body").innerHTML=result.html.replace(/<br>\n<br>\n/g,'<br><span class="content-paragraph-gap" aria-hidden="true"></span>');for(const a of $("#review-body").querySelectorAll("a[href]")){a.target="_blank";a.rel="noopener noreferrer";}$("#back-library").href="review-library.html?"+new URLSearchParams({source:params.get("source")||(sample?"samples":"saved"),page:params.get("returnPage")||"1",q:params.get("returnQuery")||""});}
+  async function detail(x,sample){$("#detail").hidden=false;$("#catalogue").hidden=true;$("#reader-status").textContent="";pageMain.dataset.contentId=x.placeholder?"":x.id;document.title=x.title+" — Crane's Save File";$("#detail-title").textContent=x.title;$("#detail-state").textContent=x.placeholder?"测评待补充":sample?"样例 · 未导入":x.status==="published"?(localMode?"本地已展示":"游戏测评"):"草稿预览";const image=x.cover||x.game?.landscape;$("#landscape-wrap").append(cover(image,x.game?.name||x.title));const info=x.game||{};for(const [label,value]of [["游戏",info.name],["撰写时间",info.written||x.date],["原测评编辑时间",info.edited],["网站编辑时间",x.updated?new Date(x.updated).toLocaleString():null],["游玩时长",info.hours],["评价",info.verdict]]){if(value)$("#game-information").append(el("dt",label),el("dd",value));}for(const [label,url]of [["Steam 商店",info.steam],...(info.vndbLinks?.length?info.vndbLinks.map(x=>[info.vndbLinks.length>1?"VNDB · "+x.title:"VNDB",x.url]):[["VNDB",info.vndb]]),["Steam 原测评",info.reviewUrl||x.imported?.url]]){const href=safe(url);if(!href)continue;const a=el("a",label+" ↗");a.href=href;a.target="_blank";a.rel="noopener noreferrer";$("#game-links").append(a);}$("#review-tags").textContent=(x.tags||[]).map(t=>"#"+t).join("  ");const result=await api("admin/render-content",x);$("#review-body").innerHTML=result.html.replace(/<br>\n<br>\n/g,'<br><span class="content-paragraph-gap" aria-hidden="true"></span>');for(const a of $("#review-body").querySelectorAll("a[href]")){a.target="_blank";a.rel="noopener noreferrer";}$("#back-library").href=new URL("feedback/review-library.html",siteRoot).href+"?"+new URLSearchParams({source:params.get("source")||(sample?"samples":"saved"),page:params.get("returnPage")||"1",q:params.get("returnQuery")||""});}
   $("#review-search").value=params.get("q")||"";
-  $("#year").textContent=new Date().getFullYear();
-  try{const [state,imports]=await Promise.all([api("admin/cms"),api("admin/review-import")]);saved=state.state.articles;samples=imports.records;const id=params.get("id"),appid=params.get("appid"),game=params.get("game");
+  
+  try{const [state,imports]=await Promise.all([api("admin/cms"),api("admin/review-import")]);if(!pageMain.isConnected)return;saved=state.state.articles;samples=imports.records;const id=params.get("id"),appid=params.get("appid"),game=params.get("game");
 if(id){const sample=params.get("sample")==="1";const x=(sample?samples:saved).find(x=>x.id===id);if(!x||x.status==="deleted")throw Error("这篇内容不存在或已移入回收站。");await detail(x,sample);}
 else if(appid||game){
  const normalize=s=>String(s||"").normalize("NFKC").toLowerCase().replace(/[\s.,:!！。，：’'_-]/g,"");
@@ -66,10 +69,12 @@ else if(appid||game){
   const placeholder={id:"pending",title:game||"游戏测评",placeholder:true,type:"review",status:"draft",format:"markdown",body:"测评待补充",game:{name:game||"",portrait,landscape:portrait,steam:store.includes("steampowered.com/")?store:"",vndb:store.includes("vndb.org/")?store:""}};
   await detail(placeholder,false);
  }
-}else{$("#catalogue").hidden=false;$("#library-source").value=["saved","published"].includes(params.get("source"))?params.get("source"):"saved";await catalogue();}}catch(e){$("#reader-status").textContent=e.message;const a=el("a","打开站主后台 →");a.href="studio.html";$("#reader-status").append(el("br"),a);}
+}else{$("#catalogue").hidden=false;$("#library-source").value=["saved","published"].includes(params.get("source"))?params.get("source"):"saved";await catalogue();}}catch(e){$("#reader-status").textContent=e.message;const a=el("a","打开站主后台 →");a.href="https://crane-feedback.crane-save-file.workers.dev/admin/studio";$("#reader-status").append(el("br"),a);}
+  $("#review-verdict").onchange=()=>filter(true);
   $("#review-search").oninput=()=>filter(true);
   $("#library-source").onchange=()=>{page=1;catalogue().catch(e=>$("#reader-status").textContent=e.message);};
   $("#page-prev").onclick=()=>goPage(page-1);$("#page-next").onclick=()=>goPage(page+1);
   $("#page-input").oninput=()=>$("#page-input").setCustomValidity("");
   $("#page-jump").onsubmit=e=>{e.preventDefault();const n=Number($("#page-input").value);if(!Number.isInteger(n)||n<1||n>pageCount){$("#page-input").setCustomValidity("请输入 1 到 "+pageCount+" 的整数页码。");$("#page-input").reportValidity();return;}goPage(n);};
-})();
+};
+document.addEventListener('site:page',()=>window.mountCraneReviews());window.mountCraneReviews();

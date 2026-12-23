@@ -1,4 +1,5 @@
 (() => {
+  if(document.querySelector(".music-player"))return;
   const base = new URL("../", document.currentScript.src);
   const tracks = window.indiePixelData?.tracks ?? [];
   const player = document.createElement("aside");
@@ -52,7 +53,7 @@
   const [primaryLyric, translatedLyric] = lyrics.children;
   const read = (zh, en) => document.documentElement.lang === "en" ? en : zh;
 
-  let current = 0;
+  let current = tracks.length ? Math.floor(Math.random()*tracks.length) : 0;
   let order = tracks.map((_, index) => index);
   let shuffle = false;
   let loop = false;
@@ -118,7 +119,7 @@
     });
   }
 
-  function selectTrack(index) {
+  function selectTrack(index, autoplay=true) {
     const track = tracks[index];
     scrubbing = false;
     current = index;
@@ -132,12 +133,16 @@
     cues = (track.lyrics ?? []).slice().sort((first, second) => first.time - second.time);
     audio.src = new URL(track.src, base);
     updateLyrics();
-    play();
+    if(autoplay)play();
   }
 
   function moveTrack(offset, automatic = false) {
-    const position = order.indexOf(current) + offset;
-    if (automatic && position === order.length && !loop) {
+    let position = order.indexOf(current) + offset;
+    if(shuffle&&position>=order.length){
+      const previous=current;setMode("shuffle");
+      order=order.filter(x=>x!==previous);order.push(previous);position=0;
+    }
+    if (automatic && position === order.length && !loop && !shuffle) {
       updatePlayButton();
       updateLyrics();
       return;
@@ -181,11 +186,11 @@
 
   get(".music-empty").hidden = true;
   get(".music-content").hidden = false;
-  title.textContent = tracks[0].title;
-  artist.textContent = tracks[0].artist;
-  if (tracks[0].cover) { cover.src = new URL(tracks[0].cover, base); cover.hidden = false; }
+  title.textContent = tracks[current].title;
+  artist.textContent = tracks[current].artist;
+  if (tracks[current].cover) { cover.src = new URL(tracks[current].cover, base); cover.hidden = false; }
   audio.volume = Number(get(".track-volume input").value);
-  cues = (tracks[0].lyrics ?? []).slice().sort((first, second) => first.time - second.time);
+  cues = (tracks[current].lyrics ?? []).slice().sort((first, second) => first.time - second.time);
   updateLyrics();
 
   for (const [index, track] of tracks.entries()) {
@@ -220,6 +225,7 @@
       order.unshift(current);
     }
   }
+  setMode("shuffle");selectTrack(current,false);
   shuffleButton.addEventListener("click", () => setMode(shuffle ? "normal" : "shuffle"));
   loopButton.addEventListener("click", () => setMode(loop ? "normal" : "loop"));
   lyricsButton.addEventListener("click", () => {

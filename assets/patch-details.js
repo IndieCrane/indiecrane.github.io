@@ -11,7 +11,9 @@
     previous = now;
     if (clicks === 5) {
       clicks = 0;
-      window.open(admin, "_blank", "noopener,noreferrer");
+      const id=document.querySelector("main[data-content-id]")?.dataset.contentId;
+      const target=id?api+"/admin/studio?id="+encodeURIComponent(id):admin;
+      window.open(target, "_blank", "noopener,noreferrer");
     }
   });
   let visitor = crypto.randomUUID();

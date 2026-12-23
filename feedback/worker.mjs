@@ -1,3 +1,4 @@
+import { cmsRoute } from "./cms-routes.mjs";
 import { getReleases } from "./releases.mjs";
 const pages = new Set(["patient-s-remedy", "no-thank-you", "catalyst-wake"]);
 const reactionTargets = new Set([...pages].map(page => "patch:" + page));
@@ -18,7 +19,7 @@ function publicText(value) {
   return value;
 }
 
-async function body(request) {
+async function body(request, maximum = 16384) {
   if (request.headers.get("Content-Type")?.split(";")[0] !== "application/json") throw new BadRequest(415, "invalid");
   if (!request.body) throw new BadRequest(400, "invalid");
   const reader = request.body.getReader();
@@ -30,7 +31,7 @@ async function body(request) {
       const { value, done } = await reader.read();
       if (done) break;
       bytes += value.length;
-      if (bytes > 16384) {
+      if (bytes > maximum) {
         await reader.cancel();
         throw new BadRequest(413, "invalid");
       }
@@ -123,29 +124,30 @@ async function reactions(request, url, env) {
 }
 
 async function admin(request, url, env) {
-  if (["/admin/", "/admin/index.html", "/admin/admin.js", "/admin/admin.css", "/admin/content-font.woff2"].includes(url.pathname) && request.method === "GET") {
+  if (["/admin/", "/admin/index.html", "/admin/admin.js", "/admin/admin.css", "/admin/content-font.woff2", "/admin/favicon-32.png", "/admin/studio.html", "/admin/studio", "/admin/studio.js", "/admin/studio.css"].includes(url.pathname) && request.method === "GET") {
     const result = await env.ADMIN_ASSETS.fetch(request);
     const headers = new Headers(result.headers);
     for (const [name, value] of Object.entries(noStore)) headers.set(name, value);
     headers.set("X-Robots-Tag", "noindex");
-    if (result.ok && ["/admin/", "/admin/index.html"].includes(url.pathname)) {
+    if (result.ok && ["/admin/", "/admin/index.html", "/admin/studio.html", "/admin/studio"].includes(url.pathname)) {
       const nonce = hex(crypto.getRandomValues(new Uint8Array(16)));
+      const asset = url.pathname.startsWith("/admin/studio") ? "studio" : "admin";
       const [html, css, js] = await Promise.all([
         result.text(),
-        env.ADMIN_ASSETS.fetch(new Request(new URL("/admin/admin.css", url))),
-        env.ADMIN_ASSETS.fetch(new Request(new URL("/admin/admin.js", url)))
+        env.ADMIN_ASSETS.fetch(new Request(new URL("/admin/"+asset+".css", url))),
+        env.ADMIN_ASSETS.fetch(new Request(new URL("/admin/"+asset+".js", url)))
       ]);
       if (!css.ok || !js.ok) throw new BadRequest(503, "server");
       const [awaitedCss, awaitedJs] = await Promise.all([css.text(), js.text()]);
       const page = html
-        .replace('<link rel="stylesheet" href="/admin/admin.css">', () => `<style nonce="${nonce}">${awaitedCss}</style>`)
-        .replace('<script defer src="/admin/admin.js"></script>', "");
+        .replace('<link rel="stylesheet" href="/admin/'+asset+'.css">', () => `<style nonce="${nonce}">${awaitedCss}</style>`)
+        .replace('<script defer src="/admin/'+asset+'.js"></script>', "");
       headers.delete("Content-Length");
       headers.delete("ETag");
-      headers.set("Content-Security-Policy", `default-src 'self'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'`);
+      headers.set("Content-Security-Policy", `default-src 'self'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src 'self' https: data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'`);
       return new Response(page.replace("</body>", () => `<script nonce="${nonce}">${awaitedJs}</script></body>`), { headers });
     }
-    headers.set("Content-Security-Policy", "default-src 'self'; img-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
+    headers.set("Content-Security-Policy", "default-src 'self'; img-src 'self' https: data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
     return new Response(result.body, { status: result.status, headers });
   }
   if (request.method === "POST" && request.headers.get("Origin") !== url.origin) throw new BadRequest(403, "origin");
@@ -168,6 +170,7 @@ async function admin(request, url, env) {
   const tokenHash = hex(await digest(rawCookie));
   if (!await env.DB.prepare("SELECT 1 FROM admin_sessions WHERE token_hash=? AND expires>?")
     .bind(tokenHash, Math.floor(Date.now() / 1000)).first()) throw new BadRequest(401, "login");
+  if (url.pathname.startsWith("/admin/api/cms/")) return cmsRoute(request,url,env,body);
   if (url.pathname === "/admin/api/logout" && request.method === "POST") {
     await env.DB.prepare("DELETE FROM admin_sessions WHERE token_hash=?").bind(tokenHash).run();
     return Response.json({}, { headers: { ...noStore,

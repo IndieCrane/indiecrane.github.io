@@ -33,7 +33,7 @@ function setLanguage(language) {
   currentLanguage = language;
   const useEnglish = language === "en";
   document.documentElement.lang = language;
-  document.title = useEnglish ? englishTitle : chineseTitle;
+  document.title = useEnglish ? (englishTitle || chineseTitle) : chineseTitle;
   translate(document);
 
   for (const button of languageButtons) {
@@ -124,7 +124,7 @@ function renderGameLog(main) {
 
   const waiting = section.querySelector("[data-game-waiting]");
   const upcoming = waiting.querySelector("p");
-  upcoming.textContent = data.waiting.map(game => game.title).join("、") + "……更新。";
+  upcoming.textContent = data.waiting.map(game => game.title).join("、") + "……";
   upcoming.dataset.en = data.waiting.map(game => game.en ?? englishTitles[game.title] ?? game.title).join(" · ");
   waiting.hidden = data.waiting.length === 0;
   if (location.pathname.endsWith("/waiting.html")) {
@@ -314,7 +314,7 @@ document.addEventListener("click", event => {
 // Keep the mounted player during regular site navigation over HTTP(S).
 // Local file previews and failed requests use the original HTML links.
 if (/^https?:$/.test(location.protocol)) {
-  let displayedPath = location.pathname;
+  let displayedPath = location.pathname + location.search;
   let navigation;
 
   async function openPage(url, push) {
@@ -325,22 +325,18 @@ if (/^https?:$/.test(location.protocol)) {
     try {
       const response = await fetch(url, { signal: AbortSignal.any([request.signal, AbortSignal.timeout(6000)]) });
       if (!response.ok) throw new Error("Page unavailable");
-      const next = new DOMParser().parseFromString(await response.text(), "text/html");
+      url=new URL(response.url||url);const next = new DOMParser().parseFromString(await response.text(), "text/html");
       const main = next.querySelector("main");
       const header = next.querySelector("header");
       const title = next.querySelector("title");
       if (!main || !header || !title || request.signal.aborted) return;
-      const currentHeader = document.querySelector("header");
-      const nextLinks = header.querySelectorAll("a");
-      currentHeader.querySelectorAll("a").forEach((link, index) => {
-        const nextLink = nextLinks[index];
-        link.href = new URL(nextLink.getAttribute("href"), url);
-        const current = nextLink.getAttribute("aria-current");
-        if (current) link.setAttribute("aria-current", current);
-        else link.removeAttribute("aria-current");
-      });
+      for(const element of main.querySelectorAll("[href],[src],[action],[poster]")){
+        for(const attribute of ["href","src","action","poster"]){
+          const value=element.getAttribute(attribute);if(value)element.setAttribute(attribute,new URL(value,url).href);
+        }
+      }
       if (push) history.pushState(null, "", url);
-      displayedPath = url.pathname;
+      displayedPath = url.pathname + url.search;
       document.querySelector(".project-cover")?.remove();
       const nextCover = next.querySelector(".project-cover");
       if (nextCover) {
@@ -348,6 +344,7 @@ if (/^https?:$/.test(location.protocol)) {
         document.querySelector("main").before(nextCover);
       }
       document.querySelector("main").replaceWith(main);
+      document.body.classList.toggle("review-page",main.dataset.page==="reviews");
       chineseTitle = title.textContent;
       englishTitle = title.dataset.enTitle;
       setRelease(main);
@@ -362,8 +359,10 @@ if (/^https?:$/.test(location.protocol)) {
       else window.scrollTo({ top: 0, behavior: "instant" });
     } catch {
       if (!request.signal.aborted) {
-        if (push) location.assign(url);
-        else location.reload();
+        let notice=document.querySelector("#navigation-error");
+        if(!notice){notice=document.createElement("p");notice.id="navigation-error";notice.setAttribute("role","alert");document.querySelector("main").prepend(notice);}
+        notice.replaceChildren(document.createTextNode("页面暂时未能加载，音乐仍在播放。"));
+        const retry=document.createElement("a");retry.href=url.href;retry.textContent="重试";notice.append(" ",retry);
       }
     }
   }
@@ -372,18 +371,19 @@ if (/^https?:$/.test(location.protocol)) {
     const anchor = event.target.closest("a[href]");
     if (!anchor || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey ||
         event.shiftKey || event.altKey || anchor.target || anchor.hasAttribute("download") ||
-        !document.querySelector(".music-player audio[src]")) return;
+        !document.querySelector(".music-player audio")) return;
 
     const url = new URL(anchor.href);
-    if (url.origin !== location.origin || url.pathname === location.pathname ||
+    if (url.origin !== location.origin || (url.pathname === location.pathname && url.search === location.search) ||
         !(url.pathname.endsWith(".html") || url.pathname.endsWith("/"))) return;
-    if(url.pathname.includes("/feedback/") || /\/(reviews|game-library)\.html$/.test(url.pathname)) return;
+    if(/\/(?:admin|studio)(?:\.html|\/|$)/.test(url.pathname))return;
+    if(url.pathname.endsWith("/reviews.html")){url.pathname=new URL("feedback/review-library.html",siteRoot).pathname;}
     event.preventDefault();
     openPage(url, true);
   });
 
   addEventListener("popstate", () => {
-    if (location.pathname !== displayedPath) openPage(new URL(location.href), false);
+    if (location.pathname + location.search !== displayedPath) openPage(new URL(location.href), false);
     else navigation?.abort();
   });
 }

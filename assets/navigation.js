@@ -149,6 +149,10 @@
   });
 
   function currentLocation() {
+    if(document.querySelector('main[data-page="reviews"]'))return {root:"game-log",leaf:"game-reviews"};
+    if(location.pathname.endsWith("/game-library.html"))return {root:"game-log",leaf:"game-library"};
+    const standalone=document.querySelector("main[data-section]")?.dataset.section;
+    if(standalone)return {root:standalone};
     const project = document.querySelector("main[data-project]");
     if (project) return { root: "projects", leaf: project.dataset.project };
     const archive = document.querySelector("main[data-archive]")?.dataset.archive;
