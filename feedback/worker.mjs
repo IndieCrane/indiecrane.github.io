@@ -78,6 +78,45 @@ async function limit(request, env, action = "comment") {
   if (!personal.results.length || !daily.results.length) throw new BadRequest(429, "rate");
 }
 
+// View totals are aggregate-only; no page paths, cookies, or visitor IDs are stored.
+function beijingDay(now = Date.now()) {
+  return new Date(now + 8 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+async function views(request, env) {
+  const now = Date.now();
+  const day = beijingDay(now);
+  const selection = env.DB.prepare(`SELECT
+    COALESCE((SELECT CASE WHEN day=? THEN today ELSE 0 END FROM site_view_totals WHERE id=1),0) AS today,
+    COALESCE((SELECT total FROM site_view_totals WHERE id=1),0) AS total`).bind(day);
+  if (request.method === "GET") return [await selection.first(), 200];
+  if (request.method !== "POST") throw new BadRequest(405, "invalid");
+  if (request.headers.get("Origin") !== env.SITE_ORIGIN) throw new BadRequest(403, "origin");
+  if (Object.keys(await body(request, 64)).length) throw new BadRequest(400, "invalid");
+
+  // Rotating, secret-keyed IP digest exists only in the rate window table
+  // (cleaned by the existing daily cron); no stable visitor identifier.
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (!ip || !env.RATE_SECRET) throw new BadRequest(503, "server");
+  const started = Math.floor(now / 600000) * 600;
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", encoder.encode(env.RATE_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const bucket = hex(await crypto.subtle.sign("HMAC", key, encoder.encode("views:" + started + ":" + ip)));
+  // In the same transaction, reserve a rate-window slot and count only if
+  // it succeeded. The daily aggregate cap protects the shared free D1 quota.
+  const reserve = env.DB.prepare(`INSERT INTO rate_windows(bucket,started,count)
+    VALUES(?,?,1) ON CONFLICT(bucket,started) DO UPDATE SET count=count+1
+    WHERE count<60`).bind(bucket, started);
+  const add = env.DB.prepare(`INSERT INTO site_view_totals(id,day,today,total)
+    SELECT 1,?,1,1 WHERE changes()=1
+    ON CONFLICT(id) DO UPDATE SET
+      today=CASE WHEN day=excluded.day THEN today+1 ELSE 1 END,
+      day=excluded.day, total=total+1
+    WHERE day<excluded.day OR (day=excluded.day AND today<20000)`).bind(day);
+  const [quota, , totals] = await env.DB.batch([reserve, add, selection]);
+  return [totals.results[0], quota.meta.changes ? 200 : 429];
+}
+
 async function comments(request, url, env) {
   if (request.method === "GET") {
     const page = url.searchParams.get("page");
@@ -211,7 +250,7 @@ export default {
     const headers = new Headers(noStore);
     headers.set("Vary", "Origin");
     const siteOrigin = request.headers.get("Origin") === env.SITE_ORIGIN;
-    const routes = new Set(["/api/comments", "/api/reactions", "/api/releases"]);
+    const routes = new Set(["/api/comments", "/api/reactions", "/api/releases", "/api/views"]);
     if (siteOrigin && routes.has(url.pathname)) headers.set("Access-Control-Allow-Origin", env.SITE_ORIGIN);
     try {
       if (url.pathname.startsWith("/admin/")) return await admin(request, url, env);
@@ -224,6 +263,7 @@ export default {
       }
       if (url.pathname === "/api/releases" && request.method !== "GET") throw new BadRequest(405, "invalid");
       const [result, status] = url.pathname === "/api/releases" ? await getReleases(request)
+        : url.pathname === "/api/views" ? await views(request, env)
         : url.pathname === "/api/reactions" ? await reactions(request, url, env)
         : await comments(request, url, env);
       return Response.json(result, { status, headers });

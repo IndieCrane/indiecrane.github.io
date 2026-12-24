@@ -22,12 +22,71 @@
     if (saved && /^[a-f0-9-]{36}$/.test(saved)) visitor = saved;
     else localStorage.setItem("crane-reaction-id", visitor);
   } catch { /* Storage may be unavailable in private browsers. */ }
-  let releases;
+  let releases, releasesAt = 0;
   let renderCurrent;
   async function fetchJson(path, options = {}) {
     const response = await fetch(api + path, { ...options, signal: AbortSignal.timeout(6500) });
     if (!response.ok) throw new Error(String(response.status));
     return response.json();
+  }
+  // A page view means an actual public-page visit (including reload or
+  // completed site:page navigation), not an individual anchor/search/filter.
+  // The currently installed website shell remains mounted across navigation.
+  let previousPage, viewQueue = Promise.resolve(), viewRow, viewValues = null;
+  function renderViews() {
+    if (!viewRow) return;
+    const english = document.documentElement.lang === "en";
+    const format = value => Number.isSafeInteger(value) && value >= 0 ? value.toLocaleString(english ? "en-US" : "zh-CN") : "—";
+    viewRow.textContent = english
+      ? `Today’s views ${format(viewValues?.today)} · Total views ${format(viewValues?.total)}`
+      : `今日浏览 ${format(viewValues?.today)} · 累计浏览 ${format(viewValues?.total)}`;
+    viewRow.title = english ? "Page views, not unique visitors. Daily count uses UTC+8." : "浏览次数（非独立访客数），每日按北京时间统计。";
+  }
+  function pageKey() {
+    const url = new URL(location.href);
+    const path = url.pathname === "/index.html" ? "/" : url.pathname;
+    const review = path.endsWith("/feedback/review-library.html");
+    const detail = review ? ["id","appid","game"].map(k => url.searchParams.get(k) || "").join("|") : "";
+    return path + (detail === "||" ? "" : detail);
+  }
+  function mountViews() {
+    const footer = document.querySelector("footer");
+    if (!footer) return;
+    if (!viewRow) {
+      viewRow = document.createElement("div");
+      viewRow.className = "site-dates";
+      const previous = footer.querySelector(".site-dates") || footer.firstElementChild;
+      if (previous) previous.after(viewRow); else footer.append(viewRow);
+      renderViews();
+    }
+    if (local || document.hidden) return;
+    const key = pageKey();
+    if (previousPage === key) return;
+    previousPage = key;
+    // Serialize page-count requests so rapid navigation cannot replace a
+    // newer total with an older response. Never retry a write.
+    viewQueue = viewQueue.then(async () => {
+      try {
+        viewValues = await fetchJson("/api/views", {
+          method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"
+        });
+      } catch {
+        try { viewValues = await fetchJson("/api/views"); }
+        catch { /* Keep the last known count or —; never pretend it is zero. */ }
+      }
+      renderViews();
+    });
+  }
+  function mountDownloads(main, download) {
+    if (!download) return null;
+    const label = document.createElement("dt");
+    label.dataset.en = "Patch downloads (all versions)";
+    label.textContent = "累计补丁下载";
+    label.title = "GitHub Releases 各正式版本仍存在的补丁 ZIP 下载次数合计";
+    const count = document.createElement("dd");
+    count.textContent = "—";
+    download.after(label, count);
+    return count;
   }
   function mount() {
     const main = document.querySelector("main[data-project]");
@@ -35,11 +94,17 @@
     main.dataset.patchBound = "true";
     const download = main.querySelector("[data-release=url]");
     const page = main.dataset.project;
-    releases ??= fetchJson("/api/releases").catch(() => ({}));
+    const downloadCount = mountDownloads(main, download);
+    if (!releases || Date.now() - releasesAt >= 10 * 60 * 1000) {
+      releasesAt = Date.now();
+      releases = fetchJson("/api/releases").catch(() => { releases = undefined; return {}; });
+    }
     releases.then(data => {
       if (!main.isConnected || !data[page]) return;
       const attached = reaction.isConnected;
       setRelease(main, data[page]);
+      if (downloadCount && Number.isSafeInteger(data[page].download_total) && data[page].download_total >= 0)
+        downloadCount.textContent = data[page].download_total.toLocaleString("zh-CN");
       setLanguage(document.documentElement.lang);
       if (attached) download.append(reaction, status);
     });
@@ -49,7 +114,8 @@
     const status = document.createElement("small");
     status.setAttribute("role", "status");
     const target = main.dataset.reactionTarget;
-    if (!target || !download) return;
+    if (!target || !download) { setLanguage(document.documentElement.lang); return; }
+    setLanguage(document.documentElement.lang);
     let liked = false;
     let total = 0;
     function render() {
@@ -80,6 +146,9 @@
     renderCurrent = render;
   }
   mount();
-  document.addEventListener("site:page", mount);
-  document.addEventListener("site:language", () => renderCurrent?.());
+  mountViews();
+  document.addEventListener("site:page", () => { mount(); mountViews(); });
+  document.addEventListener("visibilitychange", mountViews);
+  addEventListener("pageshow", event => { if (event.persisted) { previousPage = undefined; mountViews(); } });
+  document.addEventListener("site:language", () => { renderCurrent?.(); renderViews(); });
 })();
