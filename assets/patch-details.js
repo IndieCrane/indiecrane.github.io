@@ -16,18 +16,91 @@
       window.open(target, "_blank", "noopener,noreferrer");
     }
   });
-  let visitor = crypto.randomUUID();
-  try {
-    const saved = localStorage.getItem("crane-reaction-id");
-    if (saved && /^[a-f0-9-]{36}$/.test(saved)) visitor = saved;
-    else localStorage.setItem("crane-reaction-id", visitor);
-  } catch { /* Storage may be unavailable in private browsers. */ }
-  let releases, releasesAt = 0;
-  let renderCurrent;
+  let releases, releasesAt = 0, releaseLifetime = 10 * 60 * 1000;
   async function fetchJson(path, options = {}) {
     const response = await fetch(api + path, { ...options, signal: AbortSignal.timeout(6500) });
     if (!response.ok) throw new Error(String(response.status));
     return response.json();
+  }
+  const projects = {
+    "no-thank-you": ["nty-v", "NTY-Steam-CHS.zip"],
+    "patient-s-remedy": ["patient-s-v", "Patient-S-Steam-CHS.zip"],
+    "catalyst-wake": ["catalyst-wake-v", "Catalyst-Wake-Steam-CHS.zip"],
+    "club-suicide": ["club-suicide-v", "ClubSuicide-Steam-CHS.zip"]
+  };
+  const repo = "IndieCrane/Chinese-Patches";
+
+  function selectReleases(list) {
+    const output = {};
+    for (const [page, [prefix, filename]] of Object.entries(projects)) {
+      const candidates = list.filter(r => !r.draft && !r.prerelease && r.tag_name?.startsWith(prefix))
+        .map(release => ({ release, version: release.tag_name.slice(prefix.length) }))
+        .filter(({version}) => /^\d{1,6}(\.\d{1,6}){1,2}$/.test(version));
+      candidates.sort((a,b) => {
+        const left = a.version.split(".").map(Number), right = b.version.split(".").map(Number);
+        return (right[0]-left[0]) || (right[1]-left[1]) || ((right[2]??0)-(left[2]??0));
+      });
+      let latest, total = 0, complete = true;
+      for (const {release, version} of candidates) {
+        const root = `https://github.com/${repo}/releases/download/${release.tag_name}/`;
+        const available = (release.assets ?? []).filter(a => a.state === "uploaded" &&
+          /^[\w.-]+\.zip$/i.test(a.name) && a.browser_download_url === root + a.name);
+        const asset = available.find(a => a.name === filename) ?? (available.length === 1 ? available[0] : null);
+        const updated = asset?.updated_at?.slice(0,10);
+        if (!asset) {
+          if (available.length > 1) complete = false; // Ambiguous package; don't publish a partial count.
+          continue;
+        }
+        if (Number.isSafeInteger(asset.download_count) && asset.download_count >= 0) total += asset.download_count;
+        else complete = false;
+        if (!latest && /^\d{4}-\d{2}-\d{2}$/.test(updated ?? "")) latest = {version, updated, url: asset.browser_download_url};
+      }
+      if (latest) output[page] = {...latest, ...(complete && Number.isSafeInteger(total) ? {download_total: total} : {})};
+    }
+    return output;
+  }
+
+  // Use the Worker whenever available; its shared cache avoids redundant
+  // GitHub requests. A public, credential-free browser fallback covers
+  // temporary Worker upstream failures, egress limits, or absent counts.
+  async function readPublicReleases() {
+    const all = [];
+    let complete = false;
+    for (let page = 1; page <= 10; page++) {
+      const response = await fetch("https://api.github.com/repos/" + repo + "/releases?per_page=100&page=" + page, {
+        headers: { Accept: "application/vnd.github+json" }, credentials: "omit",
+        referrerPolicy: "no-referrer", signal: AbortSignal.timeout(6500)
+      });
+      if (!response.ok) break;
+      const batch = await response.json();
+      if (!Array.isArray(batch)) break;
+      all.push(...batch);
+      if (!/rel="next"/.test(response.headers.get("Link") ?? "")) { complete = true; break; }
+    }
+    const data = selectReleases(all);
+    if (!complete) for (const release of Object.values(data)) delete release.download_total;
+    return data;
+  }
+  // Last verified public GitHub metadata at 2026-12-24 21:02 UTC+8.
+  // Not a live total; never substitute a snapshot for a successful request.
+  const snapshotCounts = {"no-thank-you": 28, "patient-s-remedy": 7, "catalyst-wake": 5, "club-suicide": 70};
+  const snapshotTime = "2026-12-24 21:02";
+  const hasCount = entry => Number.isSafeInteger(entry?.download_total) && entry.download_total >= 0;
+  async function loadReleases() {
+    let data = {};
+    try {
+      const workerData = await fetchJson("/api/releases");
+      if (workerData && typeof workerData === "object" && !Array.isArray(workerData)) data = workerData;
+    } catch { /* Use the public API if the shared Worker cannot reach GitHub. */ }
+    if (!local && Object.keys(projects).some(page => !hasCount(data[page]))) {
+      try {
+        const fallback = await readPublicReleases();
+        for (const [page, info] of Object.entries(fallback)) {
+          if (hasCount(info) || !data[page]) data[page] = info;
+        }
+      } catch { /* Preserve cached Worker data and existing static links. */ }
+    }
+    return data;
   }
   // A page view means an actual public-page visit (including reload or
   // completed site:page navigation), not an individual anchor/search/filter.
@@ -95,60 +168,31 @@
     const download = main.querySelector("[data-release=url]");
     const page = main.dataset.project;
     const downloadCount = mountDownloads(main, download);
-    if (!releases || Date.now() - releasesAt >= 10 * 60 * 1000) {
+    if (!releases || Date.now() - releasesAt >= releaseLifetime) {
       releasesAt = Date.now();
-      releases = fetchJson("/api/releases").catch(() => { releases = undefined; return {}; });
+      releases = loadReleases().then(data => {
+        // Back off after a failure; retry on a future navigation, not in a loop.
+        releaseLifetime = Object.keys(projects).every(page => hasCount(data[page])) ? 10 * 60 * 1000 : 60 * 1000;
+        return data;
+      });
     }
     releases.then(data => {
-      if (!main.isConnected || !data[page]) return;
-      const attached = reaction.isConnected;
-      setRelease(main, data[page]);
-      if (downloadCount && Number.isSafeInteger(data[page].download_total) && data[page].download_total >= 0)
-        downloadCount.textContent = data[page].download_total.toLocaleString("zh-CN");
-      setLanguage(document.documentElement.lang);
-      if (attached) download.append(reaction, status);
-    });
-    const reaction = document.createElement("button");
-    reaction.type = "button";
-    reaction.className = "patch-reaction";
-    const status = document.createElement("small");
-    status.setAttribute("role", "status");
-    const target = main.dataset.reactionTarget;
-    if (!target || !download) { setLanguage(document.documentElement.lang); return; }
-    setLanguage(document.documentElement.lang);
-    let liked = false;
-    let total = 0;
-    function render() {
-      const english = document.documentElement.lang === "en";
-      reaction.textContent = (liked ? "♥ " : "♡ ") + total;
-      reaction.setAttribute("aria-pressed", String(liked));
-      reaction.disabled = liked;
-      reaction.setAttribute("aria-label", (english ? (liked ? "Liked" : "Like") : (liked ? "已点赞" : "点赞")) +
-        (english ? `, ${total} likes` : `，共 ${total} 个点赞`));
-    }
-    function state(value) { liked = Boolean(value.liked); total = value.total; render(); }
-    const query = new URLSearchParams({ target, visitor });
-    fetchJson("/api/reactions?" + query).then(value => {
       if (!main.isConnected) return;
-      state(value);
-      download.append(reaction, status);
-    }).catch(() => {});
-    reaction.addEventListener("click", async () => {
-      reaction.disabled = true;
-      status.textContent = "";
-      try {
-        state(await fetchJson("/api/reactions", { method: "POST", headers: {"Content-Type":"application/json"},
-          body: JSON.stringify({target, visitor, liked: true}) }));
-      } catch {
-        status.textContent = document.documentElement.lang === "en" ? "Please try again later." : "请稍后再试。";
-      } finally { reaction.disabled = liked; }
+      if (data[page]) setRelease(main, data[page]);
+      if (downloadCount && hasCount(data[page])) {
+        downloadCount.textContent = data[page].download_total.toLocaleString("zh-CN");
+      } else if (downloadCount && !local && Object.hasOwn(snapshotCounts, page)) {
+        const count = snapshotCounts[page].toLocaleString("zh-CN");
+        downloadCount.textContent = count + "（" + snapshotTime + " 快照，北京时间）";
+        downloadCount.dataset.en = count + " (snapshot " + snapshotTime + " UTC+8)";
+      }
+      setLanguage(document.documentElement.lang);
     });
-    renderCurrent = render;
   }
   mount();
   mountViews();
   document.addEventListener("site:page", () => { mount(); mountViews(); });
   document.addEventListener("visibilitychange", mountViews);
   addEventListener("pageshow", event => { if (event.persisted) { previousPage = undefined; mountViews(); } });
-  document.addEventListener("site:language", () => { renderCurrent?.(); renderViews(); });
+  document.addEventListener("site:language", renderViews);
 })();
