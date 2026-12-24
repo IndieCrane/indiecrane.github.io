@@ -27,11 +27,18 @@ window.mountCraneReviews=async()=>{
   function safe(value,image=false){if(typeof value!=="string")return "";if(image&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value))return value;if(image&&value.startsWith("/assets/")&&!value.includes(".."))return value;try{const u=new URL(value);return ["http:","https:"].includes(u.protocol)?u.href:"";}catch{return "";}}
   function cover(value,title){const src=safe(value,true);if(!src){const fallback=el("div",title+" · 封面待补充");fallback.className="cover-missing";return fallback;}const img=el("img");img.src=src;img.alt=title;img.loading="lazy";img.addEventListener("load",()=>{if(img.naturalWidth>img.naturalHeight)img.classList.add("cover-landscape-source");});img.addEventListener("error",()=>img.replaceWith(cover("",title)),{once:true});return img;}
   function card(record){const x=record.item,r=record.result,a=el("a");a.className="review-card";a.href=new URL("feedback/review-library.html",siteRoot).href+"?id="+encodeURIComponent(x.id)+(record.sample?"&sample=1":"")+"&source="+$("#library-source").value+"&returnPage="+page+"&returnQuery="+encodeURIComponent($("#review-search").value);a.append(cover(x.game?.portrait||x.cover,x.game?.name||x.title),el("h2",x.title));const meta=el("p",(x.game?.verdict||x.category||"随笔")+(localMode?(" · "+(record.sample?"样例":x.status==="published"?"本地已展示":"草稿")):""));meta.className="review-meta";const excerpt=el("p",r.summary.replace(/https?:\/\/\S+/g,"").replace(/\s+/g," ").trim().slice(0,72)||"这篇内容含有剧透，请进入详情阅读。");excerpt.className="review-excerpt";a.append(meta,excerpt);return a;}
+  // The initial import/review metadata maintenance happened before 2026-12-24.
+  // Preserve its established order; later published/edited reviews move to the front.
+  const importCutoff=Date.parse("2026-12-24T00:00:00+08:00");
+  function recentReviewUpdate(record){
+    const updated=Date.parse(record.item.updated||"");
+    return Number.isFinite(updated)&&updated>=importCutoff?updated:0;
+  }
   function filter(reset=false){
     if(reset)page=1;
     const query=$("#review-search").value.toLowerCase(),grid=$("#review-grid");
     const verdict=$("#review-verdict").value;
-    const matching=rendered.filter(record=>(!verdict||record.item.game?.verdict===verdict)&&(record.item.title+" "+record.result.indexText).toLowerCase().includes(query));
+    const matching=rendered.filter(record=>(!verdict||record.item.game?.verdict===verdict)&&(record.item.title+" "+record.result.indexText).toLowerCase().includes(query)).sort((a,b)=>recentReviewUpdate(b)-recentReviewUpdate(a));
     pageCount=Math.max(1,Math.ceil(matching.length/15));page=Math.min(pageCount,Math.max(1,Math.trunc(page)||1));
     grid.replaceChildren(...matching.slice((page-1)*15,page*15).map(card));
     if(!matching.length)grid.textContent="暂无匹配的内容。";
