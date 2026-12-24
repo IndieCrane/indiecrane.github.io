@@ -20,6 +20,7 @@
 
 - **个人网站：[Crane's Save File](https://indiecrane.github.io/)**（补丁下载、版本更新及留言反馈）
 - **[原汉化发布帖](https://www.xiaoheihe.cn/app/bbs/link/2bf7729d683e?)**（原作者发布及安装说明）
+- **[B 站汉化预览视频](https://www.bilibili.com/video/BV14NSbzKERE/?)**（汉化展示及问题反馈）
 
 ## 安装方法
 
