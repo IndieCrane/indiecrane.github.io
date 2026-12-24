@@ -1,6 +1,6 @@
 import { cmsRoute } from "./cms-routes.mjs";
 import { getReleases } from "./releases.mjs";
-const pages = new Set(["patient-s-remedy", "no-thank-you", "catalyst-wake"]);
+const pages = new Set(["patient-s-remedy", "no-thank-you", "catalyst-wake", "club-suicide"]);
 const reactionTargets = new Set([...pages].map(page => "patch:" + page));
 const noStore = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" };
 

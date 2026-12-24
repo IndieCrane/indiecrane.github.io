@@ -1,7 +1,8 @@
 const projects = {
   "no-thank-you": ["nty-v", "NTY-Steam-CHS.zip"],
   "patient-s-remedy": ["patient-s-v", "Patient-S-Steam-CHS.zip"],
-  "catalyst-wake": ["catalyst-wake-v", "Catalyst-Wake-Steam-CHS.zip"]
+  "catalyst-wake": ["catalyst-wake-v", "Catalyst-Wake-Steam-CHS.zip"],
+  "club-suicide": ["club-suicide-v", "ClubSuicide-Steam-CHS.zip"]
 };
 const repo = "IndieCrane/Chinese-Patches";
 

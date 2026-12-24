@@ -13,7 +13,7 @@ import time
 from urllib.parse import parse_qs, unquote, urlsplit
 
 SITE = Path(__file__).resolve().parent.parent
-PAGES = {"patient-s-remedy", "no-thank-you", "catalyst-wake"}
+PAGES = {"patient-s-remedy", "no-thank-you", "catalyst-wake", "club-suicide"}
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS comments(
  id INTEGER PRIMARY KEY, page TEXT NOT NULL, nickname TEXT NOT NULL,

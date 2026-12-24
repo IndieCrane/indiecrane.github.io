@@ -8,6 +8,7 @@ IndiePixel / 雨宫竹鹤的个人站。游戏记录、汉化分享和个人随�
 | [患者S的救赎](projects/patient-s-remedy.html) | 雨宫竹鹤 IndiePixel 独立制作的中文汉化补丁。 | 适用版本待确认，安装说明见 [Steam 汉化指南](https://steamcommunity.com/sharedfiles/filedetails/?id=3815801904)。 |
 | [NO, THANK YOU!!!](projects/no-thank-you.html) | 原民间汉化组负责原译，雨宫竹鹤 IndiePixel 将其移植并适配至 Steam 版。 | 面向已购买 Steam 版的玩家，具体兼容版本和安装步骤见 [Steam 汉化指南](https://steamcommunity.com/sharedfiles/filedetails/?id=3817896610)。 |
 | [The Evolving World: Catalyst Wake](projects/catalyst-wake.html) | 雨宫竹鹤 IndiePixel & Codex。AI 辅助汉化，Extra 和开发者发言已汉化，界面仍为英文。 | 适用版本待确认，安装说明见 [Steam 汉化指南](https://steamcommunity.com/sharedfiles/filedetails/?id=3818932142)。 |
+| [クラブ・スーサイド](projects/club-suicide.html) | Konata-NewVegas 原汉化，雨宫竹鹤 IndiePixel 补全文本，联合发布。 | Steam 版，以项目页面安装说明为准。 |
 
 使用补丁前，请准备自己的游戏本体，并核对指南或 Release 中列出的适用版本和安装步骤。GitHub Releases 只存放获准分发的补丁文件，不收录完整游戏。各项目详情页提供 [Chinese-Patches Releases](https://github.com/IndieCrane/Chinese-Patches/releases) 中已发布补丁的 ZIP 直链。
 

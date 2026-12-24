@@ -3,7 +3,8 @@ window.craneNavigation = [
   { id: "projects", label: "汉化", en: "Translations", href: "index.html#projects", children: [
     { id: "patient-s-remedy", label: "患者 S 的救赎", en: "The Patient S Remedy", href: "projects/patient-s-remedy.html" },
     { id: "no-thank-you", label: "NO, THANK YOU!!!", en: "NO, THANK YOU!!!", href: "projects/no-thank-you.html" },
-    { id: "catalyst-wake", label: "The Evolving World: Catalyst Wake", en: "The Evolving World: Catalyst Wake", href: "projects/catalyst-wake.html" }
+    { id: "catalyst-wake", label: "The Evolving World: Catalyst Wake", en: "The Evolving World: Catalyst Wake", href: "projects/catalyst-wake.html" },
+    { id: "club-suicide", label: "クラブ・スーサイド", en: "Club Suicide", href: "projects/club-suicide.html" }
   ] },
   { id: "game-log", label: "档案", en: "Archive", href: "index.html#game-log", children: [
     { id: "annual-top", label: "年度通关 TOP", en: "Annual Top Games", href: "top-games.html" },
