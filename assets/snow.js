@@ -29,7 +29,7 @@
       x: random(0, width),
       y: initial ? random(-height, height) : -random(10, height * 0.2),
       size,
-      speed: random(55, 135),
+      speed: random(100, 220),
       drift: random(-12, 12),
       phase: random(0, Math.PI * 2),
       sway: random(3, 13),
