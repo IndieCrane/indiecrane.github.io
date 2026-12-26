@@ -48,9 +48,9 @@
   --muted: #B8D9C2;
 
   --line: rgba(220, 240, 228, .16);
-  --accent: #8CBDA0;
-  --language-selected: rgba(140, 189, 160, .16);
-  --link: #B8D9C2;
+  --accent: #D9B879;
+  --language-selected: #D9B87922;
+  --link: var(--accent);
 
   --footer-text: #AFC7B8;
   --avatar-border: rgba(255,255,255,.5);
