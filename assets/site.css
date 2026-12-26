@@ -400,3 +400,11 @@ body:has(.lyrics-strip:not([hidden])) .music-player { bottom: calc(var(--lyrics-
     transition: background-color .18s ease, color .18s ease, border-color .18s ease;
   }
 }
+/* Christmas snowfall layer */
+html[data-theme="christmas"] {
+  background: var(--bg);
+}
+
+html[data-theme="christmas"] body {
+  background: transparent;
+}
