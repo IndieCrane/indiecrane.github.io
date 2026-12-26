@@ -29,11 +29,11 @@
       x: random(0, width),
       y: initial ? random(-height, height) : -random(10, height * 0.2),
       size,
-      speed: random(24, 75),
+      speed: random(55, 135),
       drift: random(-12, 12),
       phase: random(0, Math.PI * 2),
       sway: random(3, 13),
-      tail: Math.floor(random(3, 9)),
+      tail: Math.floor(random(4, 10)),
       alpha: random(0.38, 0.88),
       tint: Math.random() < 0.18
     };
