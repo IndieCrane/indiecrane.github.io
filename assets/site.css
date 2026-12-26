@@ -34,6 +34,71 @@
   --overlay: #DDE9F2;
   --panel-shadow: #344D6627;
 }
+
+/* Winter Edition 2026 */
+:root[data-theme="christmas"] {
+  color-scheme: dark;
+
+  --bg: #142C26;
+  --panel: #1B3830;
+  --panel-hover: #23443A;
+
+  --text: #E3EAE4;
+  --heading: #E3EAE4;
+  --muted: #B8D9C2;
+
+  --line: rgba(220, 240, 228, .16);
+  --accent: #8CBDA0;
+  --language-selected: rgba(140, 189, 160, .16);
+  --link: #B8D9C2;
+
+  --footer-text: #AFC7B8;
+  --avatar-border: rgba(255,255,255,.5);
+  --avatar-ring: rgba(255,255,255,.04);
+
+  --overlay: #18352D;
+  --panel-shadow: rgba(5, 20, 15, .35);
+}
+
+/* Three-theme selector */
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+
+.theme-option {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease;
+}
+
+.theme-option:hover {
+  background: var(--panel);
+  color: var(--text);
+}
+
+.theme-option[aria-pressed="true"] {
+  background: var(--language-selected);
+  color: var(--accent);
+}
+
+.theme-option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
