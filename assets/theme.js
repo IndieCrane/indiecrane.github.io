@@ -1,6 +1,7 @@
 
 (() => {
   const page = document.documentElement;
+  const themeScriptUrl = document.currentScript.src;
   const storageKey = "indiepixel-theme";
 
   const colors = {
@@ -53,6 +54,10 @@
   }
 
   applyTheme(initialTheme);
+  const snowScript = document.createElement("script");
+  snowScript.src = new URL("snow.js", themeScriptUrl).href;
+  snowScript.defer = true;
+  document.head.appendChild(snowScript);
 
   document.addEventListener("DOMContentLoaded", () => {
     const oldButton = document.querySelector(".theme-toggle");
