@@ -7,7 +7,7 @@
   const names={draft:"草稿",published:"已发布",modified:"修改中",archived:"归档",deleted:"回收站"};
   const item=()=>state.articles.find(x=>x.id===selected);
   async function api(path,data){
-    const routes={"admin/cms":data===undefined?"cms/content":"cms/save","admin/render-content":"cms/render","admin/review-import":"cms/import","admin/publish-preview":"cms/publish-preview","admin/mock-publish":"cms/commit-preview","admin/publish-production":"cms/publish","admin/deployment":"cms/deployment","admin/content-history":"cms/history","admin/restore-content":"cms/restore","admin/comments":"comments","admin/logout":"logout","login":"login"};
+    const routes={"tools":"cms/publish-tool","admin/cms":data===undefined?"cms/content":"cms/save","admin/render-content":"cms/render","admin/review-import":"cms/import","admin/publish-preview":"cms/publish-preview","admin/mock-publish":"cms/commit-preview","admin/publish-production":"cms/publish","admin/deployment":"cms/deployment","admin/content-history":"cms/history","admin/restore-content":"cms/restore","admin/comments":"comments","admin/logout":"logout","login":"login"};
     if(path==="login")data={key:data.password};
     if(path==="admin/render-content")data={item:data};
     const response=await fetch("/admin/api/"+routes[path],{method:data===undefined?"GET":"POST",headers:data===undefined?{}:{"Content-Type":"application/json"},body:data===undefined?undefined:JSON.stringify(data)});
@@ -32,6 +32,43 @@
   function newEntry(type){if(!leave())return;dirty=false;kind=type;const id=crypto.randomUUID();state.articles.unshift({id,title:type==="review"?"未命名测评":"未命名文章",type,format:type==="review"?"bbcode":"markdown",category:type==="review"?"游戏测评":"随笔",date:"",body:"",cover:"",status:"draft",game:{},history:[],tags:[]});openEditor(id);dirty=true;}
   function importRows(){const list=$("#import-list");list.replaceChildren();const keys=new Set(state.articles.map(x=>x.imported?.key).filter(Boolean));for(const x of candidates){const row=el("article");row.className="import-row";const label=el("label"),check=el("input");check.type="checkbox";check.dataset.candidate=x.id;check.disabled=keys.has(x.imported.key);check.setAttribute("aria-label","导入 "+x.title);label.append(check);const copy=el("div");copy.className="entry-copy";copy.append(el("h3",x.title),el("p",(check.disabled?"已导入 · ":"")+"原格式保留 · "+(x.game.written||"时间待补充")+" · "+(x.game.verdict||"评价待补充")));row.append(label,copy);list.append(row);}$("#import-message").textContent=candidates.length+" 篇可识别测评。勾选后导入草稿；已导入项自动禁用。";}
   async function loadSamples(){try{const result=await api("admin/review-import");candidates=result.records;importRows();}catch(e){notify(e.message);}}
+  const toolDefaults={
+  "title": "CoG Plus",
+  "module": "CoG AI Translator",
+  "version": "v0.2.1 Beta",
+  "tag": "v0.2.1-beta",
+  "zip": "CoG-AI-Translator-v0.2.1.zip",
+  "zh": "为 ChoiceScript 网页游戏实时翻译剧情与选项，保留原文，随时切换和校对。",
+  "en": "Translate ChoiceScript stories and choices as you play. Switch back to the original or revise a line at any time."
+};
+  $("#manage-cog").onclick=()=>{
+    const dialog=el("dialog"),fields=el("form"),status=el("p");
+    fields.append(el("h2","工具 / CoG Plus"));
+    const initial=state.toolProject||toolDefaults;
+    for(const [name,label] of Object.entries({title:"名称",module:"模块",version:"展示版本",tag:"Release 标签",zip:"ZIP 附件名",zh:"中文简介",en:"英文简介"})){
+      const line=el("label",label),input=el(["zh","en"].includes(name)?"textarea":"input");
+      input.name=name;input.value=initial[name];input.required=true;input.maxLength=400;line.append(input);fields.append(line);
+    }
+    const save=el("button","保存草稿"),publish=el("button","发布已保存版本"),close=el("button","关闭");
+    close.type=publish.type="button";close.onclick=()=>dialog.close();
+    fields.onsubmit=async event=>{
+      event.preventDefault();save.disabled=publish.disabled=true;
+      const previous=state.toolProject;
+      try{state.toolProject=Object.fromEntries(new FormData(fields));await persist();status.textContent="工具草稿已保存";}
+      catch(e){state.toolProject=previous;status.textContent=e.message;}
+      finally{save.disabled=publish.disabled=false;}
+    };
+    publish.onclick=async()=>{
+      if(!state.toolProject||JSON.stringify(Object.fromEntries(new FormData(fields)))!==JSON.stringify(state.toolProject)){status.textContent="请先保存当前版本";return;}
+      if(!confirm("确认发布工具 "+state.toolProject.version+"？"))return;
+      save.disabled=publish.disabled=true;
+      try{status.textContent=(await api("tools",{version,confirmation:"确认发布工具"})).message;}
+      catch(e){status.textContent=e.message;}
+      finally{save.disabled=publish.disabled=false;}
+    };
+    fields.append(status,save,publish,close);dialog.append(fields);document.body.append(dialog);
+    dialog.onclose=()=>dialog.remove();dialog.showModal();
+  };
   async function load(){const result=await api("admin/cms");state=result.state;version=result.version;$("#login").hidden=true;$("#workspace").hidden=false;$("#logout").hidden=false;setPanel("dashboard",true);candidates=[];$("#import-list").replaceChildren();$("#import-message").textContent="当前已保存 "+state.articles.filter(x=>x.type==="review"&&x.status!=="deleted").length+" 篇测评。读取新的导出文件后，可选择新增内容。";}
   $("#login").onsubmit=async e=>{e.preventDefault();try{await api("login",{password:e.target.elements.password.value});e.target.reset();await load();notify("");}catch(e){notify(e.message);}};
   for(const b of document.querySelectorAll("[data-panel]"))b.onclick=()=>setPanel(b.dataset.panel);

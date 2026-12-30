@@ -387,3 +387,26 @@ if (/^https?:$/.test(location.protocol)) {
     else navigation?.abort();
   });
 }
+
+async function showToolProject(){
+  const card=document.querySelector("[data-cog]");
+  if(!card)return;
+  try{
+    const response=await fetch(new URL("assets/tools.json",siteRoot),{cache:"no-cache"});
+    if(!response.ok)return;
+    const project=await response.json();
+    if(!card.isConnected)return;
+    card.querySelector(".tag").textContent=project.module+" · "+project.version;
+    card.querySelector("h2,h3").textContent=project.title;
+    card.querySelector(".tool-summary").textContent=currentLanguage==="en"?project.en:project.zh;
+    const release="https://github.com/IndieCrane/ChoiceOfGames-Plus/releases/";
+    if(/^[a-zA-Z0-9._-]+$/.test(project.tag)&&/^[-a-zA-Z0-9._]+[.]zip$/.test(project.zip)){
+      const zip=card.querySelector('a[href*="/releases/download/"]');
+      const notes=card.querySelector('a[href*="/releases/tag/"]');
+      if(zip)zip.href=release+"download/"+project.tag+"/"+project.zip;
+      if(notes)notes.href=release+"tag/"+project.tag;
+    }
+  }catch{ /* Static project details remain available offline. */ }
+}
+document.addEventListener("site:language",showToolProject);
+showToolProject();

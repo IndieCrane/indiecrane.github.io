@@ -16,6 +16,7 @@ function validate(state){
 function merged(current,proposed){
  validate(proposed);
  const next=structuredClone(proposed);
+ if(current.toolProject && !next.toolProject)next.toolProject=current.toolProject;
  next.schemaVersion=1;next.published=current.published||{};next.preview=current.preview||null;next.lastPublication=current.lastPublication||null;
  for(const x of next.articles){
   const old=current.articles.find(y=>y.id===x.id);
@@ -69,7 +70,7 @@ export async function parseExport(source){
  return {records,warnings};
 }
 export async function cmsRoute(request,url,env,readBody){
- const route=url.pathname.slice("/admin/api/cms/".length),methods={status:"GET",deployment:"GET",repositories:"GET",content:"GET",history:"GET",initialize:"POST",save:"POST",restore:"POST","preview-status":"GET",render:"POST",import:"POST","publish-preview":"POST","commit-preview":"POST",publish:"POST"};
+ const route=url.pathname.slice("/admin/api/cms/".length),methods={"publish-tool":"POST",status:"GET",deployment:"GET",repositories:"GET",content:"GET",history:"GET",initialize:"POST",save:"POST",restore:"POST","preview-status":"GET",render:"POST",import:"POST","publish-preview":"POST","commit-preview":"POST",publish:"POST"};
  const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"}});
  if(!methods[route])return reply({error:"missing"},404);
  if(request.method!==methods[route])return reply({error:"method"},405);
@@ -91,12 +92,33 @@ export async function cmsRoute(request,url,env,readBody){
   if(route==="history")return reply((await repo.history()).map(x=>({...x,version:x.revision})));
   if(route==="preview-status")return reply(await pub().head());
   const data=await readBody(request,6000000);
-  const allowed={render:["item"],import:["source"],"publish-preview":["version","ids"],"commit-preview":["version","ids","publicVersion"],publish:["version","ids","productionVersion","confirmation"]}[route]||["version","state","revision"];
+  const allowed={"publish-tool":["version","confirmation"],render:["item"],import:["source"],"publish-preview":["version","ids"],"commit-preview":["version","ids","publicVersion"],publish:["version","ids","productionVersion","confirmation"]}[route]||["version","state","revision"];
   if(Object.keys(data).some(k=>!allowed.includes(k)))fail(400,"不允许指定仓库、分支或文件路径");
   if(route==="render")return reply(renderContent(data.item||{}));
   if(route==="import")return reply(await parseExport(data.source));
   if(route==="initialize")return reply(envelope(await repo.initializePrivate(validate(data.state))));
   const current=await repo.read();if(current.revision!==data.version)fail(409,"其他窗口已更新，请重新加载后合并；当前编辑未覆盖远程内容");
+  if(route==="publish-tool"){
+   if(data.confirmation!=="确认发布工具")fail(400,"请确认工具版本");
+   const tool=current.state.toolProject;
+   if(!tool)fail(400,"请先保存工具");
+   const clean={};
+   for(const key of ["title","module","version","tag","zip","zh","en"]){
+    const value=tool[key];
+    if(typeof value!=="string"||!value.trim()||value.length>400)fail(400,"工具资料不完整");
+    clean[key]=value.trim();
+   }
+   if(!/^[a-zA-Z0-9._-]+$/.test(clean.tag)||!/^[-a-zA-Z0-9._]+[.]zip$/.test(clean.zip))fail(400,"版本标签或附件名称不正确");
+   const release=await fetch("https://api.github.com/repos/IndieCrane/ChoiceOfGames-Plus/releases/tags/"+encodeURIComponent(clean.tag),{headers:{"User-Agent":"CraneSaveFile"}});
+   if(!release.ok)fail(502,"无法核验 Release，请保留草稿稍后重试");
+   const info=await release.json();
+   if(info.draft||!info.assets.some(x=>x.name===clean.zip&&x.state==="uploaded"))fail(400,"未找到对应 ZIP 附件");
+   const target=new Repository({token:env.GITHUB_CONTENT_TOKEN,privateContent:false,production:true});
+   target.file="assets/tools.json";
+   const head=await target.head();
+   const written=await target.write(head.revision,clean,"CMS update CoG Plus");
+   return reply({revision:written.revision,message:"工具更新已提交，请等待网站部署。"});
+  }
   if(route==="restore"){
    const old=await repo.readAt(data.revision),state=merged(current.state,old);
    const saved=await repo.write(data.version,state,"CMS restore "+data.revision.slice(0,12));
