@@ -25,7 +25,7 @@
       .map(p => p.value)
       .join("");
 
-    return date >= "20261226" && date < "20270103";
+    return date >= "20261226" && date < "20270201";
   }
 
   let saved;

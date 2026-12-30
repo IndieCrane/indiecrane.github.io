@@ -6,7 +6,7 @@
 // Use public audio and artwork URLs with no account or playlist identifiers.
 window.indiePixelData = {
   started: "2026-12-21",
-  updated: "2026-12-26",
+  updated: "2026-12-30",
   gameLog: {
     favorites: [],
     rankings: [
