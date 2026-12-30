@@ -81,10 +81,23 @@
     if (!complete) for (const release of Object.values(data)) delete release.download_total;
     return data;
   }
-  // Last verified public GitHub metadata at 2026-12-24 21:02 UTC+8.
-  // Not a live total; never substitute a snapshot for a successful request.
-  const snapshotCounts = {"no-thank-you": 28, "patient-s-remedy": 7, "catalyst-wake": 5, "club-suicide": 70};
-  const snapshotTime = "2026-12-24 21:02";
+  const storageKey = "crane-patch-totals-v1";
+  function remembered(page) {
+    try {
+      const entry = JSON.parse(localStorage.getItem(storageKey + page));
+      if (hasCount(entry) && Number.isSafeInteger(entry.checked) && entry.checked > 0 && entry.checked <= Date.now()) return entry;
+    } catch {}
+  }
+  function displayTotal(node, entry, stale) {
+    const count = entry.download_total.toLocaleString("zh-CN");
+    const time = new Date(entry.checked).toISOString().slice(0,16).replace("T"," ");
+    const zh = stale ? count + "（上次核实 " + time + " UTC）" : count;
+    const en = stale ? count + " (last checked " + time + " UTC)" : count;
+    node.textContent = zh;
+    node.dataset.en = en;
+
+
+  }
   const hasCount = entry => Number.isSafeInteger(entry?.download_total) && entry.download_total >= 0;
   async function loadReleases() {
     let data = {};
@@ -92,7 +105,7 @@
       const workerData = await fetchJson("/api/releases");
       if (workerData && typeof workerData === "object" && !Array.isArray(workerData)) data = workerData;
     } catch { /* Use the public API if the shared Worker cannot reach GitHub. */ }
-    if (!local && Object.keys(projects).some(page => !hasCount(data[page]))) {
+    if (!local && Object.keys(projects).some(page => !hasCount(data[page]) || data[page]?.stale)) {
       try {
         const fallback = await readPublicReleases();
         for (const [page, info] of Object.entries(fallback)) {
@@ -168,23 +181,41 @@
     const download = main.querySelector("[data-release=url]");
     const page = main.dataset.project;
     const downloadCount = mountDownloads(main, download);
+
+
+    const cachedCount = remembered(page);
+    if(downloadCount && cachedCount){
+      const initial = downloadCount.cloneNode(false);
+      displayTotal(initial,cachedCount,true);
+      if(document.documentElement.lang==="en")initial.textContent=initial.dataset.en;
+      downloadCount.textContent=initial.textContent;
+    }
     if (!releases || Date.now() - releasesAt >= releaseLifetime) {
       releasesAt = Date.now();
       releases = loadReleases().then(data => {
         // Back off after a failure; retry on a future navigation, not in a loop.
-        releaseLifetime = Object.keys(projects).every(page => hasCount(data[page])) ? 10 * 60 * 1000 : 60 * 1000;
+        releaseLifetime = Object.keys(projects).every(page => hasCount(data[page]) && !data[page].stale) ? 10 * 60 * 1000 : 60 * 1000;
         return data;
       });
     }
     releases.then(data => {
       if (!main.isConnected) return;
       if (data[page]) setRelease(main, data[page]);
-      if (downloadCount && hasCount(data[page])) {
-        downloadCount.textContent = data[page].download_total.toLocaleString("zh-CN");
-      } else if (downloadCount && !local && Object.hasOwn(snapshotCounts, page)) {
-        const count = snapshotCounts[page].toLocaleString("zh-CN");
-        downloadCount.textContent = count + "（" + snapshotTime + " 快照，北京时间）";
-        downloadCount.dataset.en = count + " (snapshot " + snapshotTime + " UTC+8)";
+      if (downloadCount) {
+        const info = data[page];
+        const previous = remembered(page);
+        if (hasCount(info)) {
+          const entry = { download_total: info.download_total, checked: info.checked || Date.now() };
+          if (previous && previous.checked > entry.checked && info.stale) displayTotal(downloadCount, previous, true);
+          else {
+            try { localStorage.setItem(storageKey + page, JSON.stringify(entry)); } catch {}
+            displayTotal(downloadCount, entry, !!info.stale);
+          }
+        } else if (previous) displayTotal(downloadCount, previous, true);
+        else {
+          downloadCount.textContent = "统计暂不可用";
+          downloadCount.dataset.en = "Statistics temporarily unavailable";
+        }
       }
       setLanguage(document.documentElement.lang);
     });

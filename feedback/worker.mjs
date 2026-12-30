@@ -262,7 +262,7 @@ export default {
         return new Response(null, { status: 204, headers });
       }
       if (url.pathname === "/api/releases" && request.method !== "GET") throw new BadRequest(405, "invalid");
-      const [result, status] = url.pathname === "/api/releases" ? await getReleases(request)
+      const [result, status] = url.pathname === "/api/releases" ? await getReleases(request, env)
         : url.pathname === "/api/views" ? await views(request, env)
         : url.pathname === "/api/reactions" ? await reactions(request, url, env)
         : await comments(request, url, env);

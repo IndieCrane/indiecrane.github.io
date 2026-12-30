@@ -36,8 +36,8 @@ export function selectReleases(list) {
   return output;
 }
 
-export async function getReleases(request) {
-  const key = new Request(new URL("/__release-cache-v2", request.url));
+export async function getReleases(request, env) {
+  const key = new Request(new URL("/__release-cache-v3", request.url));
   const cache = caches.default;
   const cached = await cache.match(key);
   if (cached) {
@@ -63,6 +63,24 @@ export async function getReleases(request) {
     if (!complete) for (const release of Object.values(data)) delete release.download_total;
     if (Object.keys(data).length) status = 200;
   } catch { /* The site retains its embedded release links. */ }
-  try { await cache.put(key, Response.json({data, status}, {headers: {"Cache-Control": `public, max-age=${status === 200 ? 900 : 60}`}})); } catch { /* Keep the API readable if the cache is unavailable. */ }
+  const fresh = status === 200 && Object.keys(projects).every(page => Number.isSafeInteger(data[page]?.download_total));
+  const checked = Date.now();
+  if (fresh) for (const info of Object.values(data)) info.checked = checked;
+  try {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS patch_release_cache (id INTEGER PRIMARY KEY, checked INTEGER, payload TEXT)").run();
+    if (fresh) {
+      await env.DB.prepare("INSERT INTO patch_release_cache VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET checked=excluded.checked,payload=excluded.payload WHERE excluded.checked>patch_release_cache.checked").bind(checked,JSON.stringify(data)).run();
+    } else {
+      const row = await env.DB.prepare("SELECT payload FROM patch_release_cache WHERE id=1").first();
+      if (row) {
+        const stored = JSON.parse(row.payload);
+        for (const page of Object.keys(projects)) {
+          if (stored[page]) data[page] = {...stored[page],stale:true};
+        }
+        status = 200;
+      }
+    }
+  } catch { /* Browser can still request GitHub directly. */ }
+  try { await cache.put(key, Response.json({data, status}, {headers: {"Cache-Control": `public, max-age=${fresh ? 900 : 60}`}})); } catch { /* Keep the API readable if the cache is unavailable. */ }
   return [data, status];
 }
