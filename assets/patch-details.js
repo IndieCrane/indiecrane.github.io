@@ -174,7 +174,64 @@
     download.after(label, count);
     return count;
   }
+  async function mountToolDownloads() {
+    const node = document.querySelector("main[data-cog] [data-cog-count]");
+    if (!node || node.dataset.bound) return;
+    node.dataset.bound = "true";
+    const key = "cog-plus";
+    const previous = remembered(key);
+    const paint = (entry, stale) => {
+      const view = node.cloneNode(false);
+      displayTotal(view, entry, stale);
+      node.dataset.zh = view.textContent;
+      node.dataset.en = view.dataset.en;
+      node.textContent = document.documentElement.lang === "en" ? view.dataset.en : view.textContent;
+    };
+    if (previous) paint(previous, true);
+    let entry;
+    try { entry = await fetchJson("/api/releases?project=cog-plus"); } catch {}
+    if (!hasCount(entry) || entry.stale) {
+      try {
+        const signal = AbortSignal.timeout(6500);
+        const root = "https://api.github.com/repos/IndieCrane/ChoiceOfGames-Plus/releases?per_page=100&page=";
+        let total = 0;
+        const seen = new Set();
+        for (let page = 1; page <= 10; page++) {
+          const response = await fetch(root + page, {signal, credentials:"omit", referrerPolicy:"no-referrer"});
+          if (!response.ok) break;
+          const batch = await response.json();
+          if (!Array.isArray(batch)) break;
+          for (const release of batch) {
+            if (release.draft) continue;
+            if (!Array.isArray(release.assets) || release.assets.length >= 30) throw Error("Incomplete assets");
+            for (const asset of release.assets) {
+              if (!Number.isSafeInteger(asset.id) || !Number.isSafeInteger(asset.download_count) || asset.download_count < 0) throw Error("Incomplete count");
+              if (!seen.has(asset.id)) total += asset.download_count;
+              seen.add(asset.id);
+            }
+          }
+          if (!/rel="next"/.test(response.headers.get("Link") ?? "")) {
+            if (seen.size && Number.isSafeInteger(total)) entry = {download_total:total,checked:Date.now()};
+            break;
+          }
+        }
+      } catch {}
+    }
+    if (hasCount(entry) && Number.isSafeInteger(entry.checked) && (!previous || entry.checked >= previous.checked)) {
+      try { localStorage.setItem(storageKey + key, JSON.stringify(entry)); } catch {}
+      paint(entry, !!entry.stale || Date.now()-entry.checked>900000);
+    } else if (!previous) {
+      node.dataset.zh = "统计暂不可用";
+      node.dataset.en = "Statistics temporarily unavailable";
+      node.textContent = document.documentElement.lang === "en" ? node.dataset.en : node.dataset.zh;
+    }
+  }
+  document.addEventListener("site:language", () => {
+    const node = document.querySelector("[data-cog-count]");
+    if (node?.dataset.zh) node.textContent = document.documentElement.lang === "en" ? node.dataset.en : node.dataset.zh;
+  });
   function mount() {
+    mountToolDownloads();
     const main = document.querySelector("main[data-project]");
     if (!main || main.dataset.patchBound) return;
     main.dataset.patchBound = "true";

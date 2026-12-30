@@ -37,6 +37,7 @@ export function selectReleases(list) {
 }
 
 export async function getReleases(request, env) {
+  if (new URL(request.url).searchParams.get("project") === "cog-plus") return getToolTotal(request, env);
   const key = new Request(new URL("/__release-cache-v3", request.url));
   const cache = caches.default;
   const cached = await cache.match(key);
@@ -83,4 +84,60 @@ export async function getReleases(request, env) {
   } catch { /* Browser can still request GitHub directly. */ }
   try { await cache.put(key, Response.json({data, status}, {headers: {"Cache-Control": `public, max-age=${fresh ? 900 : 60}`}})); } catch { /* Keep the API readable if the cache is unavailable. */ }
   return [data, status];
+}
+
+async function getToolTotal(request, env) {
+  const key = new Request(new URL("/__cog-release-cache-v1", request.url));
+  const cache = caches.default;
+  const cached = await cache.match(key).catch(() => null);
+  if (cached) return [await cached.json(), 200];
+  let entry;
+  const url = "https://api.github.com/repos/IndieCrane/ChoiceOfGames-Plus/releases?per_page=100";
+  try {
+    let total = 0;
+    const seen = new Set();
+    const signal = AbortSignal.timeout(5500);
+    async function pages(endpoint, visit) {
+      for (let page = 1; page <= 100; page++) {
+        const response = await fetch(endpoint + "&page=" + page, {
+          headers: { "User-Agent": "Crane-Save-File", Accept: "application/vnd.github+json" }, signal
+        });
+        if (!response.ok) throw Error("GitHub unavailable");
+        const batch = await response.json();
+        if (!Array.isArray(batch)) throw Error("Invalid page");
+        for (const item of batch) await visit(item);
+        if (!/rel="next"/.test(response.headers.get("Link") || "")) return;
+      }
+      throw Error("Incomplete pagination");
+    }
+    function count(asset) {
+      if (!Number.isSafeInteger(asset.id) || !Number.isSafeInteger(asset.download_count) || asset.download_count < 0) throw Error("Incomplete asset");
+      if (seen.has(asset.id)) return;
+      seen.add(asset.id);
+      total += asset.download_count;
+    }
+    await pages(url, async release => {
+      if (release.draft) return;
+      if (!Array.isArray(release.assets)) throw Error("Missing assets");
+      if (release.assets.length >= 30 && Number.isSafeInteger(release.id)) {
+        await pages(url.split("?")[0] + "/" + release.id + "/assets?per_page=100", count);
+      } else release.assets.forEach(count);
+    });
+    if (seen.size && Number.isSafeInteger(total)) entry = {download_total: total, checked: Date.now()};
+  } catch { /* Never store partial totals. */ }
+  try {
+    const db = env.DB;
+    await db.prepare("CREATE TABLE IF NOT EXISTS cog_release_cache (id INTEGER PRIMARY KEY, checked INTEGER, payload TEXT)").run();
+    if (entry) {
+      await db.prepare("INSERT INTO cog_release_cache VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET checked=excluded.checked,payload=excluded.payload WHERE excluded.checked>cog_release_cache.checked").bind(entry.checked, JSON.stringify(entry)).run();
+    } else {
+      const row = await db.prepare("SELECT payload FROM cog_release_cache WHERE id=1").first();
+      if (row) entry = {...JSON.parse(row.payload), stale: true};
+    }
+  } catch { /* Keep fresh results available if storage is unavailable. */ }
+  if (!entry) return [{error:"unavailable"},503];
+  try {
+    await cache.put(key,Response.json(entry,{headers:{"Cache-Control":"public, max-age=" + (entry.stale ? 60 : 900)}}));
+  } catch {}
+  return [entry,200];
 }
