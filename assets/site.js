@@ -395,16 +395,22 @@ async function showToolProject(){
     const response=await fetch(new URL("assets/tools.json",siteRoot),{cache:"no-cache"});
     if(!response.ok)return;
     const project=await response.json();
-    if(!card.isConnected)return;
-    card.querySelector(".tag").textContent=project.module+" · "+project.version;
-    card.querySelector("h2,h3").textContent=project.title;
-    card.querySelector(".tool-summary").textContent=currentLanguage==="en"?project.en:project.zh;
+    if(!card.isConnected || !/^v\d+\.\d+\.\d+$/.test(project.tag)||/^v0[.][012][.]/.test(project.tag))return;
+    card.querySelector(".tag").textContent="CoG Plus · "+project.version;
+    card.querySelector("h1,h3").textContent=project.title==="CoG Plus"?"Choice of Games Plus":project.title;
+    const description=card.querySelector(".tool-summary");
+    if(!description)return;
+    description.dataset.en=project.en;
+    description.textContent=currentLanguage==="en"?project.en:project.zh;
+    const versionLabel=card.querySelector("[data-tool-version]");
+    if(versionLabel)versionLabel.textContent=project.version;
     const release="https://github.com/IndieCrane/ChoiceOfGames-Plus/releases/";
     if(/^[a-zA-Z0-9._-]+$/.test(project.tag)&&/^[-a-zA-Z0-9._]+[.]zip$/.test(project.zip)){
       const zip=card.querySelector('a[href*="/releases/download/"]');
       const notes=card.querySelector('a[href*="/releases/tag/"]');
       if(zip)zip.href=release+"download/"+project.tag+"/"+project.zip;
       if(notes)notes.href=release+"tag/"+project.tag;
+      for(const file of card.querySelectorAll("[data-tool-file]"))file.href=release+"download/"+project.tag+"/"+file.dataset.toolFile;
     }
   }catch{ /* Static project details remain available offline. */ }
 }

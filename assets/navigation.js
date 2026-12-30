@@ -151,6 +151,7 @@
   function currentLocation() {
     if(document.querySelector('main[data-page="reviews"]'))return {root:"game-log",leaf:"game-reviews"};
     if(location.pathname.endsWith("/game-library.html"))return {root:"game-log",leaf:"game-library"};
+    if(document.querySelector("main#cog-plus"))return {root:"tools",leaf:"cog-plus"};
     const standalone=document.querySelector("main[data-section]")?.dataset.section;
     if(standalone)return {root:standalone};
     const project = document.querySelector("main[data-project]");

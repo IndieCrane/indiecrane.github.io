@@ -1,9 +1,9 @@
 {
-  "title": "CoG Plus",
-  "module": "CoG AI Translator",
-  "version": "v0.2.1 Beta",
-  "tag": "v0.2.1-beta",
-  "zip": "CoG-AI-Translator-v0.2.1.zip",
-  "zh": "为 ChoiceScript 网页游戏实时翻译剧情与选项，保留原文，随时切换和校对。",
-  "en": "Translate ChoiceScript stories and choices as you play. Switch back to the original or revise a line at any time."
+  "title": "Choice of Games Plus",
+  "module": "CoG Plus",
+  "version": "v0.3.0",
+  "tag": "v0.3.0",
+  "zip": "CoG-Plus-v0.3.0.zip",
+  "zh": "为 ChoiceScript 网页游戏翻译剧情和选项，对照原文阅读，也能查看和修改游戏数值。",
+  "en": "Translate ChoiceScript stories and choices, compare the original text and edit in-game stats."
 }

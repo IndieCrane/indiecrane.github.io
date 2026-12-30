@@ -6,6 +6,9 @@ window.craneNavigation = [
     { id: "catalyst-wake", label: "The Evolving World: Catalyst Wake", en: "The Evolving World: Catalyst Wake", href: "projects/catalyst-wake.html" },
     { id: "club-suicide", label: "クラブ・スーサイド", en: "Club Suicide", href: "projects/club-suicide.html" }
   ] },
+  { id: "tools", label: "工具", en: "Tools", href: "index.html#tools", children: [
+    { id: "cog-plus", label: "CoG Plus", en: "CoG Plus", href: "tools.html#cog-plus" }
+  ] },
   { id: "game-log", label: "档案", en: "Archive", href: "index.html#game-log", children: [
     { id: "annual-top", label: "年度通关 TOP", en: "Annual Top Games", href: "top-games.html" },
     { id: "favorite-games", label: "各类最爱", en: "Favorites by category", href: "otome.html" },
@@ -16,6 +19,6 @@ window.craneNavigation = [
   { id: "essays", label: "随笔", en: "Essays", href: "essays.html" },
   { id: "gallery", label: "画廊", en: "Gallery", href: "gallery.html" },
   { id: "collection", label: "收藏", en: "Collection", href: "collection.html" },
-  { id: "tools", label: "工具", en: "Tools", href: "tools.html" },
+
   { id: "friends", label: "友链", en: "Friends", href: "friends.html" }
 ];
